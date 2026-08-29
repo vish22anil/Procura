@@ -5,6 +5,7 @@ import {
   Building2,
   FileSpreadsheet,
   Cpu,
+  FileText,
   ShieldCheck,
   Target,
 } from 'lucide-react';
@@ -60,7 +61,7 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           Procurement Execution Pipeline
         </h3>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {/* Step 1: Requirements */}
           <Link
             to={`/procurement/${project.id}/requirements`}
@@ -76,7 +77,7 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
               Define Criteria
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
-              {project.requirementsCount || 0} requirements configured
+              {project.requirementsCount || 0} criteria configured
             </p>
           </Link>
 
@@ -114,11 +115,11 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
               Ingest Proposals
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
-              {proposals.length} proposals uploaded
+              {proposals.length} submissions uploaded
             </p>
           </Link>
 
-          {/* Step 4: AI Evaluation */}
+          {/* Step 4: Evaluation */}
           <Link
             to={`/procurement/${project.id}/evaluation`}
             className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
@@ -130,10 +131,29 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
               <Cpu className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
-              Comparison Matrix
+              Audit Matrix
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
-              Multi-vendor requirement audit
+              Multi-vendor comparison
+            </p>
+          </Link>
+
+          {/* Step 5: Reports & Decision */}
+          <Link
+            to={`/procurement/${project.id}/reports`}
+            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase text-emerald-800">
+                5. Reports & Export
+              </span>
+              <FileText className="h-4 w-4 text-emerald-600" />
+            </div>
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
+              Executive Brief
+            </div>
+            <p className="mt-1 text-[11px] text-slate-500">
+              PDF/CSV decision export
             </p>
           </Link>
         </div>

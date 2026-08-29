@@ -14,7 +14,7 @@ The application is structured into clearly separated vertical tiers:
 graph TD
     subgraph Client Tier [1. Client Tier (Active - Phase 1 & 2)]
         FE[React + TypeScript + Vite + Tailwind CSS]
-        WORKSPACE[Procurement Workspace - Projects, Requirements, Vendors, Proposals, Evaluation]
+        WORKSPACE[Procurement Workspace - Projects, Requirements, Vendors, Proposals, Evaluation, Reports]
         UI_STATE[Real-time Connection & Health Monitor]
     end
 
@@ -29,6 +29,7 @@ graph TD
         VENDOR_SVC[Vendor Registry & Scoring Service]
         PROP_SVC[Proposal Lifecycle Service]
         EVAL_SVC[Evaluation & Comparison Service]
+        REPORT_SVC[Reporting & Export Engine]
         AUDIT_SVC[Provenance & Audit Trail Service]
     end
 
@@ -60,6 +61,7 @@ graph TD
     API --> VENDOR_SVC
     API --> PROP_SVC
     API --> EVAL_SVC
+    API --> REPORT_SVC
     API --> AUDIT_SVC
 
     PROC_SVC --> PG
@@ -78,12 +80,13 @@ graph TD
 
     SEM_MATCH --> VEC_DB
     EVAL_SVC --> PG
+    REPORT_SVC --> BLOB_STORE
     AUDIT_SVC --> PG
 ```
 
 ---
 
-## 3. End-to-End Decision Workflow
+## 3. End-to-End Decision & Reporting Workflow
 
 ```text
 Requirement (Procurement Criteria Definition)
@@ -95,13 +98,16 @@ Proposal (Unstructured Multi-Vendor PDF Ingestion)
 Evidence (OCR Text/Table Extraction & Coordinate Grounding) [Future Implementation]
      │
      ▼
-Evaluation (Deterministic Rule Calculations & SLA Auditing) [Future Implementation]
+Evaluation (Deterministic Rule Calculations & Multi-Vendor Comparison) [Future Implementation]
      │
      ▼
-Comparison (Side-by-Side Dynamic Multi-Vendor Matrix)
+Audit / Provenance (Cryptographic Timestamps, Action Trail & Citation Coordinates) [Future Implementation]
      │
      ▼
-Decision (Executive Award Center & Audit-Proof Provenance)
+Executive Reporting (PDF Brief, CSV Matrix, JSON Schema Export)
+     │
+     ▼
+Human Decision (Formal Sign-Off, Governance Award & Provenance Log)
 ```
 
 ---
@@ -110,11 +116,10 @@ Decision (Executive Award Center & Audit-Proof Provenance)
 
 | Component | Status | Current Scope (Active Frontend) | Planned Backend & Intelligence Scope |
 | :--- | :--- | :--- | :--- |
-| **Frontend Workspace & Navigation** | Complete (Phase 1 & 2) | Full 5-tab workspace (Overview, Requirements, Vendors, Proposals, Evaluation) | Real-time WebSocket evaluation updates |
-| **Multi-Vendor Comparison Matrix** | Complete (Phase 1.4) | Dynamic vendor columns, sticky requirement rows, horizontal scrolling, view modes | Automated compliance status mapping |
-| **Requirement Detail & Evidence Explorer** | Complete (Phase 1.4) | Evidence-ready layout (Finding, Source Document, Page, Excerpt placeholders) | Bounding-box PDF snippet rendering |
-| **Evaluation Dimensions** | Complete (Phase 1.4) | Commercial, Technical, and Risk dimension containers (Pending state) | Deterministic price scoring & risk penalty math |
-| **Decision Center** | Complete (Phase 1.4) | Executive governance card with "Pending evaluation" boundary | Tamper-evident audit report generation |
-| **Backend Evaluation Engine** | Future Implementation | Service contract interfaces defined in `evaluationService.ts` | Python calculation & LLM extraction workers |
-| **Document Processing & OCR** | Future Implementation | File dropzone & viewer shell in place | PDF table parsing & bounding box generation |
-| **Scoring & Recommendations** | Future Implementation | Types defined (`EvaluationSummary`, `VendorRequirementEvaluation`) | Weighted multi-criteria decision models |
+| **Workspace Navigation** | Complete (Phase 1 & 2) | All 6 tabs active (Overview, Requirements, Vendors, Proposals, Evaluation, Reports) | Real-time SSE/WebSocket event pipeline |
+| **Executive Reporting & Print** | Complete (Phase 1.5) | Executive brief, printable PDF preview (`window.print`), print-optimized CSS | Backend headless Chrome/Weasyprint PDF generator |
+| **Export Center** | Complete (Phase 1.5) | Client-side verified JSON & CSV dataset exports | Server-side digitally signed audit exports |
+| **Audit & Provenance Foundation** | Complete (Phase 1.5) | Timeline UI with empty state (`AuditEvent`, `ProvenanceRecord` models) | Immutable PostgreSQL audit log events |
+| **Comparison Matrix & Evaluation** | Complete (Phase 1.4) | Dynamic vendor columns, sticky requirements, commercial/technical/risk cards | Multi-criteria scoring & deterministic cost math |
+| **Document Processing & OCR** | Future Implementation | Dropzone validation & viewer foundation shell | Python PDF table/text extraction service |
+| **AI Intelligence & Evaluation** | Future Implementation | Grounding evidence containers ready for coordinates | SLA extraction & RAG citation engine |

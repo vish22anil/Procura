@@ -34,6 +34,9 @@ type BadgeType =
   | 'unknown'
   | 'not_evaluated'
   | 'not-evaluated'
+  | 'ready'
+  | 'generating'
+  | 'generated'
   | 'default';
 
 interface StatusBadgeProps {
@@ -64,14 +67,17 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'low':
         return 'bg-slate-100 text-slate-600 border-slate-200';
 
-      // Project lifecycle
+      // Project lifecycle & Report lifecycle
       case 'draft':
         return 'bg-slate-100 text-slate-700 border-slate-300';
       case 'active':
+      case 'ready':
+      case 'generated':
         return 'bg-emerald-50 text-emerald-800 border-emerald-200';
       case 'under-review':
       case 'ready_for_review':
       case 'ready-for-review':
+      case 'generating':
         return 'bg-purple-50 text-purple-700 border-purple-200';
       case 'completed':
         return 'bg-teal-50 text-teal-800 border-teal-200';

@@ -13,6 +13,7 @@ import {
   Building2,
   FileSpreadsheet,
   Cpu,
+  FileText,
   ArrowLeft,
   LayoutDashboard,
 } from 'lucide-react';
@@ -68,7 +69,8 @@ export const ProjectWorkspacePage: React.FC = () => {
   const isVendors = currentPath.endsWith('/vendors');
   const isProposals = currentPath.includes('/proposals');
   const isEvaluation = currentPath.endsWith('/evaluation');
-  const isOverview = !isRequirements && !isVendors && !isProposals && !isEvaluation;
+  const isReports = currentPath.endsWith('/reports');
+  const isOverview = !isRequirements && !isVendors && !isProposals && !isEvaluation && !isReports;
 
   const tabs: TabItem[] = [
     {
@@ -103,6 +105,12 @@ export const ProjectWorkspacePage: React.FC = () => {
       label: 'Evaluation',
       path: `/procurement/${project.id}/evaluation`,
       icon: Cpu,
+    },
+    {
+      id: 'reports',
+      label: 'Reports & Export',
+      path: `/procurement/${project.id}/reports`,
+      icon: FileText,
     },
   ];
 
@@ -184,7 +192,7 @@ export const ProjectWorkspacePage: React.FC = () => {
 
       {/* Workspace Navigation Tabs */}
       <div className="border-b border-slate-200">
-        <nav className="flex space-x-2" aria-label="Workspace Tabs">
+        <nav className="flex space-x-2 overflow-x-auto" aria-label="Workspace Tabs">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive =
@@ -192,13 +200,14 @@ export const ProjectWorkspacePage: React.FC = () => {
               (tab.id === 'requirements' && isRequirements) ||
               (tab.id === 'vendors' && isVendors) ||
               (tab.id === 'proposals' && isProposals) ||
-              (tab.id === 'evaluation' && isEvaluation);
+              (tab.id === 'evaluation' && isEvaluation) ||
+              (tab.id === 'reports' && isReports);
 
             return (
               <Link
                 key={tab.id}
                 to={tab.path}
-                className={`flex items-center space-x-2 px-4 py-3 text-xs font-semibold transition-all border-b-2 ${
+                className={`flex items-center space-x-2 px-4 py-3 text-xs font-semibold transition-all border-b-2 whitespace-nowrap ${
                   isActive
                     ? 'border-emerald-900 text-emerald-900 bg-emerald-50/50'
                     : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'

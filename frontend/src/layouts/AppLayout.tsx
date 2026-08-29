@@ -25,6 +25,12 @@ export const AppLayout: React.FC<{ children?: React.ReactNode }> = ({ children }
         subtitle: 'Configure scope, category, and evaluation objectives',
       };
     }
+    if (pathname.includes('/reports/preview')) {
+      return {
+        title: 'Executive Report Preview',
+        subtitle: 'Printable executive brief and audit provenance sign-off',
+      };
+    }
     if (pathname.startsWith('/procurement/')) {
       return {
         title: 'Procurement Workspace',
@@ -46,16 +52,20 @@ export const AppLayout: React.FC<{ children?: React.ReactNode }> = ({ children }
   const { title, subtitle } = getPageMeta(location.pathname);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 font-sans">
-      {/* Sidebar Navigation */}
-      <Sidebar />
+    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 font-sans print:h-auto print:w-auto print:overflow-visible print:bg-white">
+      {/* Sidebar Navigation (Hidden in Print) */}
+      <div className="print:hidden h-full flex flex-shrink-0">
+        <Sidebar />
+      </div>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-        <Header title={title} subtitle={subtitle} />
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0 print:overflow-visible print:w-full">
+        <div className="print:hidden">
+          <Header title={title} subtitle={subtitle} />
+        </div>
 
-        <main className="flex-1 overflow-y-auto p-8">
-          <div className="mx-auto max-w-7xl">
+        <main className="flex-1 overflow-y-auto p-8 print:p-0 print:overflow-visible">
+          <div className="mx-auto max-w-7xl print:max-w-none print:w-full">
             {children || <Outlet />}
           </div>
         </main>

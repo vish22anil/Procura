@@ -9,6 +9,8 @@ import { VendorsPage } from './pages/VendorsPage';
 import { ProposalsPage } from './pages/ProposalsPage';
 import { ProposalDetailPage } from './pages/ProposalDetailPage';
 import { EvaluationPage } from './pages/EvaluationPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { ReportPreviewPage } from './pages/ReportPreviewPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProcurementProvider } from './context/ProcurementContext';
 
@@ -34,7 +36,13 @@ export function App() {
               element={<ProposalDetailPage />}
             />
 
-            {/* 5. Project Workspace with Nested Tabs */}
+            {/* 5. Report Print Preview View */}
+            <Route
+              path="/procurement/:projectId/reports/preview"
+              element={<ReportPreviewPage />}
+            />
+
+            {/* 6. Project Workspace with Nested Tabs */}
             <Route path="/procurement/:projectId" element={<ProjectWorkspacePage />}>
               {/* Requirements tab */}
               <Route path="requirements" element={<RequirementsPage />} />
@@ -44,9 +52,11 @@ export function App() {
               <Route path="proposals" element={<ProposalsPage />} />
               {/* Evaluation tab */}
               <Route path="evaluation" element={<EvaluationPage />} />
+              {/* Reports tab */}
+              <Route path="reports" element={<ReportsPage />} />
             </Route>
 
-            {/* 6. Secondary Navigation Routes */}
+            {/* 7. Secondary Navigation Routes */}
             <Route
               path="/vendors"
               element={
