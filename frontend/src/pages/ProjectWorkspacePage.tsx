@@ -67,7 +67,8 @@ export const ProjectWorkspacePage: React.FC = () => {
   const isRequirements = currentPath.endsWith('/requirements');
   const isVendors = currentPath.endsWith('/vendors');
   const isProposals = currentPath.includes('/proposals');
-  const isOverview = !isRequirements && !isVendors && !isProposals;
+  const isEvaluation = currentPath.endsWith('/evaluation');
+  const isOverview = !isRequirements && !isVendors && !isProposals && !isEvaluation;
 
   const tabs: TabItem[] = [
     {
@@ -100,9 +101,8 @@ export const ProjectWorkspacePage: React.FC = () => {
     {
       id: 'evaluation',
       label: 'Evaluation',
-      path: '#evaluation',
+      path: `/procurement/${project.id}/evaluation`,
       icon: Cpu,
-      inDev: true,
     },
   ];
 
@@ -191,23 +191,8 @@ export const ProjectWorkspacePage: React.FC = () => {
               (tab.id === 'overview' && isOverview) ||
               (tab.id === 'requirements' && isRequirements) ||
               (tab.id === 'vendors' && isVendors) ||
-              (tab.id === 'proposals' && isProposals);
-
-            if (tab.inDev) {
-              return (
-                <div
-                  key={tab.id}
-                  title="Coming in the next phase"
-                  className="flex items-center space-x-2 px-4 py-3 text-xs font-medium text-slate-400 cursor-not-allowed border-b-2 border-transparent"
-                >
-                  <Icon className="h-4 w-4 text-slate-300" />
-                  <span>{tab.label}</span>
-                  <span className="text-[9px] uppercase font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                    Next Phase
-                  </span>
-                </div>
-              );
-            }
+              (tab.id === 'proposals' && isProposals) ||
+              (tab.id === 'evaluation' && isEvaluation);
 
             return (
               <Link

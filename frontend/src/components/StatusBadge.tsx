@@ -20,6 +20,20 @@ type BadgeType =
   | 'needs_review'
   | 'needs-review'
   | 'failed'
+  | 'not_started'
+  | 'not-started'
+  | 'in_progress'
+  | 'in-progress'
+  | 'ready_for_review'
+  | 'ready-for-review'
+  | 'meets'
+  | 'partially_meets'
+  | 'partially-meets'
+  | 'does_not_meet'
+  | 'does-not-meet'
+  | 'unknown'
+  | 'not_evaluated'
+  | 'not-evaluated'
   | 'default';
 
 interface StatusBadgeProps {
@@ -56,6 +70,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'active':
         return 'bg-emerald-50 text-emerald-800 border-emerald-200';
       case 'under-review':
+      case 'ready_for_review':
+      case 'ready-for-review':
         return 'bg-purple-50 text-purple-700 border-purple-200';
       case 'completed':
         return 'bg-teal-50 text-teal-800 border-teal-200';
@@ -66,6 +82,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'submitted':
         return 'bg-cyan-50 text-cyan-800 border-cyan-200';
       case 'evaluated':
+      case 'analyzed':
         return 'bg-emerald-50 text-emerald-800 border-emerald-300';
 
       // Proposal processing lifecycle
@@ -74,14 +91,30 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'queued':
         return 'bg-amber-50 text-amber-800 border-amber-200';
       case 'processing':
+      case 'in_progress':
+      case 'in-progress':
         return 'bg-purple-50 text-purple-800 border-purple-200';
-      case 'analyzed':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-300';
       case 'needs_review':
       case 'needs-review':
         return 'bg-orange-50 text-orange-800 border-orange-200';
       case 'failed':
+      case 'does_not_meet':
+      case 'does-not-meet':
         return 'bg-red-50 text-red-800 border-red-200';
+
+      // Evaluation match statuses
+      case 'not_started':
+      case 'not-started':
+      case 'not_evaluated':
+      case 'not-evaluated':
+        return 'bg-slate-100 text-slate-600 border-slate-200';
+      case 'meets':
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      case 'partially_meets':
+      case 'partially-meets':
+        return 'bg-amber-50 text-amber-800 border-amber-200';
+      case 'unknown':
+        return 'bg-slate-100 text-slate-500 border-slate-300';
 
       default:
         return 'bg-slate-100 text-slate-700 border-slate-200';

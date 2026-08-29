@@ -3,6 +3,7 @@ export * from './procurement';
 export * from './requirement';
 export * from './vendor';
 export * from './proposal';
+export * from './evaluation';
 
 export interface NavItem {
   id: string;

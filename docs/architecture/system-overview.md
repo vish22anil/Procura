@@ -14,7 +14,7 @@ The application is structured into clearly separated vertical tiers:
 graph TD
     subgraph Client Tier [1. Client Tier (Active - Phase 1 & 2)]
         FE[React + TypeScript + Vite + Tailwind CSS]
-        WORKSPACE[Procurement Workspace - Projects, Requirements, Vendors, Proposals]
+        WORKSPACE[Procurement Workspace - Projects, Requirements, Vendors, Proposals, Evaluation]
         UI_STATE[Real-time Connection & Health Monitor]
     end
 
@@ -28,6 +28,7 @@ graph TD
         PROC_SVC[Procurement Orchestration Service]
         VENDOR_SVC[Vendor Registry & Scoring Service]
         PROP_SVC[Proposal Lifecycle Service]
+        EVAL_SVC[Evaluation & Comparison Service]
         AUDIT_SVC[Provenance & Audit Trail Service]
     end
 
@@ -58,6 +59,7 @@ graph TD
     API --> PROC_SVC
     API --> VENDOR_SVC
     API --> PROP_SVC
+    API --> EVAL_SVC
     API --> AUDIT_SVC
 
     PROC_SVC --> PG
@@ -75,87 +77,44 @@ graph TD
     CLAUSE_EXTRACT --> SEM_MATCH
 
     SEM_MATCH --> VEC_DB
+    EVAL_SVC --> PG
     AUDIT_SVC --> PG
 ```
 
 ---
 
-## 3. Layer Breakdown & Execution Flow
+## 3. End-to-End Decision Workflow
 
 ```text
-Frontend (Client Layer)
-   │
-   ▼
-API Gateway (FastAPI)
-   │
-   ▼
-Procurement Services (Project, Vendor & Proposal Domain Services)
-   │
-   ▼
-Document Processing (PDF Ingestion, OCR & Table Structuring) [Future Implementation]
-   │
-   ▼
-Intelligence Layer (Extraction, Grounded Citations, Deterministic Calculations) [Future Implementation]
-   │
-   ▼
-Database & Storage (PostgreSQL, Blob Store, Qdrant Vector DB)
+Requirement (Procurement Criteria Definition)
+     │
+     ▼
+Proposal (Unstructured Multi-Vendor PDF Ingestion)
+     │
+     ▼
+Evidence (OCR Text/Table Extraction & Coordinate Grounding) [Future Implementation]
+     │
+     ▼
+Evaluation (Deterministic Rule Calculations & SLA Auditing) [Future Implementation]
+     │
+     ▼
+Comparison (Side-by-Side Dynamic Multi-Vendor Matrix)
+     │
+     ▼
+Decision (Executive Award Center & Audit-Proof Provenance)
 ```
-
-### Layer 1: Frontend (Client Tier)
-- **Status**: Active (Phase 1 Foundation & Phase 2 Procurement Workspace)
-- **Stack**: React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons.
-- **Capabilities**:
-  - Executive dashboard with dark green enterprise identity (`#064E3B`).
-  - Project directory with empty states and creation validation.
-  - Project Workspace with multi-tab navigation: Overview, Requirements, Vendors, and Proposals.
-  - Proposal management interface with PDF drag-and-drop dropzone, file size & type validation, and preview viewer foundation.
-
-### Layer 2: API Gateway (Application Tier)
-- **Status**: Active (Phase 1 Foundation)
-- **Stack**: Python 3.11+, FastAPI, Pydantic v2, Pydantic Settings.
-- **Responsibilities**:
-  - Environment-based dynamic configuration and CORS management.
-  - Diagnostic health and readiness probes (`GET /api/v1/health`).
-  - Standardized OpenAPI documentation (`/docs`, `/redoc`).
-
-### Layer 3: Procurement Services Tier
-- **Status**: Planned (Backend Phase)
-- **Responsibilities**:
-  - Project lifecycle orchestration (`/procurements`).
-  - Vendor onboarding and proposal association (`/vendors`).
-  - Proposal metadata records and multi-part upload handling (`/proposals`).
-
-### Layer 4: Document Processing Layer
-- **Status**: Future Implementation (Phase 3 Backend)
-- **Responsibilities**:
-  - Validates and parses raw PDF binary streams.
-  - Extracts text spans, structured tables, and paragraph coordinate boxes.
-  - Normalizes multi-vendor proposal formats for downstream extraction.
-
-### Layer 5: Intelligence & AI Layer
-- **Status**: Future Implementation (Phase 3 & 4)
-- **Responsibilities**:
-  - Structured extraction of SLA parameters, pricing schedules, and penalty covenants.
-  - Deterministic pricing calculations and comparison matrices (no hallucinated totals).
-  - Grounded citations linking extracted facts directly back to PDF source coordinates.
-
-### Layer 6: Persistence Tier
-- **Status**: Scaffolding configured (SQLAlchemy ORM base & Alembic setup)
-- **Responsibilities**:
-  - Relational storage for projects, requirements, vendors, proposals, and audit logs.
-  - Object/blob storage for uploaded PDF proposal documents.
-  - Vector database (Qdrant) for semantic clause retrieval.
 
 ---
 
 ## 4. Current vs. Planned Implementation Summary
 
-| Component | Phase Status | Current Implementation | Planned Scope |
+| Component | Status | Current Scope (Active Frontend) | Planned Backend & Intelligence Scope |
 | :--- | :--- | :--- | :--- |
-| **Frontend Dashboard & Shell** | Phase 1 (Complete) | Layout, Sidebar, Header, Live `/health` Poller | Real-time SSE event streaming |
-| **Procurement Projects & Creation** | Phase 2 (Complete) | Form validation, project listing, and empty states | Backend REST API integration |
-| **Requirements Management** | Phase 2 (Complete) | Category & importance tagging, criteria cards | Automated RFQ criteria extraction |
-| **Vendor Directory** | Phase 2 (Complete) | Registry table, contact info, proposal tracking | Supplier compliance verification |
-| **Proposal Upload & Workspace** | Phase 2 (Complete) | Drag-and-drop PDF dropzone, file validation, viewer foundation | Multipart backend upload & OCR staging |
-| **Document Processing & OCR** | Phase 3 (Planned) | Viewer shell & pipeline stage placeholders | Python PDF table/text extraction service |
-| **AI Intelligence & Evaluation**| Phase 4 (Planned) | Analysis summary & evidence placeholders | Deterministic decision matrix & RAG citations |
+| **Frontend Workspace & Navigation** | Complete (Phase 1 & 2) | Full 5-tab workspace (Overview, Requirements, Vendors, Proposals, Evaluation) | Real-time WebSocket evaluation updates |
+| **Multi-Vendor Comparison Matrix** | Complete (Phase 1.4) | Dynamic vendor columns, sticky requirement rows, horizontal scrolling, view modes | Automated compliance status mapping |
+| **Requirement Detail & Evidence Explorer** | Complete (Phase 1.4) | Evidence-ready layout (Finding, Source Document, Page, Excerpt placeholders) | Bounding-box PDF snippet rendering |
+| **Evaluation Dimensions** | Complete (Phase 1.4) | Commercial, Technical, and Risk dimension containers (Pending state) | Deterministic price scoring & risk penalty math |
+| **Decision Center** | Complete (Phase 1.4) | Executive governance card with "Pending evaluation" boundary | Tamper-evident audit report generation |
+| **Backend Evaluation Engine** | Future Implementation | Service contract interfaces defined in `evaluationService.ts` | Python calculation & LLM extraction workers |
+| **Document Processing & OCR** | Future Implementation | File dropzone & viewer shell in place | PDF table parsing & bounding box generation |
+| **Scoring & Recommendations** | Future Implementation | Types defined (`EvaluationSummary`, `VendorRequirementEvaluation`) | Weighted multi-criteria decision models |

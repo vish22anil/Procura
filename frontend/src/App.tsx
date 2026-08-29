@@ -8,6 +8,7 @@ import { RequirementsPage } from './pages/RequirementsPage';
 import { VendorsPage } from './pages/VendorsPage';
 import { ProposalsPage } from './pages/ProposalsPage';
 import { ProposalDetailPage } from './pages/ProposalDetailPage';
+import { EvaluationPage } from './pages/EvaluationPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProcurementProvider } from './context/ProcurementContext';
 
@@ -41,15 +42,17 @@ export function App() {
               <Route path="vendors" element={<VendorsPage />} />
               {/* Proposals tab */}
               <Route path="proposals" element={<ProposalsPage />} />
+              {/* Evaluation tab */}
+              <Route path="evaluation" element={<EvaluationPage />} />
             </Route>
 
-            {/* 6. Placeholder Navigation Routes */}
+            {/* 6. Secondary Navigation Routes */}
             <Route
               path="/vendors"
               element={
                 <PlaceholderPage
-                  title="Global Vendor Registry"
-                  description="Maintain verified supplier profiles, historical risk indices, and compliance certifications."
+                  title="Global Vendor Directory"
+                  description="Enterprise supplier directory and historical performance baselines."
                   phase="Phase 3: Intelligence & Ingestion"
                 />
               }
@@ -58,8 +61,8 @@ export function App() {
               path="/proposals"
               element={
                 <PlaceholderPage
-                  title="Proposal Analysis & Extraction"
-                  description="Unstructured PDF/DOCX proposal ingestion, automated line-item parsing, and clause audit."
+                  title="Global Proposal Repository"
+                  description="Cross-project proposal archive, search index, and OCR staging."
                   phase="Phase 3: Intelligence & Ingestion"
                 />
               }
@@ -68,8 +71,8 @@ export function App() {
               path="/analytics"
               element={
                 <PlaceholderPage
-                  title="Spend & Risk Intelligence"
-                  description="Historical pricing variations, category spend aggregation, and market cost benchmarking."
+                  title="Spend & Benchmark Analytics"
+                  description="Historical pricing variations, category spend aggregation, and market cost curves."
                   phase="Phase 3: Intelligence & Ingestion"
                 />
               }

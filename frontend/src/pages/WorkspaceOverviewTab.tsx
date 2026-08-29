@@ -119,20 +119,23 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           </Link>
 
           {/* Step 4: AI Evaluation */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 opacity-80">
+          <Link
+            to={`/procurement/${project.id}/evaluation`}
+            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-slate-500">
+              <span className="text-[11px] font-bold uppercase text-emerald-800">
                 4. Evaluation
               </span>
-              <Cpu className="h-4 w-4 text-slate-400" />
+              <Cpu className="h-4 w-4 text-emerald-600" />
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-700">
-              AI Decision Matrix
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
+              Comparison Matrix
             </div>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Coming in Phase 4
+            <p className="mt-1 text-[11px] text-slate-500">
+              Multi-vendor requirement audit
             </p>
-          </div>
+          </Link>
         </div>
       </div>
     </div>
