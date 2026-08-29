@@ -1,11 +1,16 @@
 export * from './health';
+export * from './procurement';
+export * from './requirement';
+export * from './vendor';
 
 export interface NavItem {
   id: string;
   label: string;
   icon: string;
+  path: string;
   badge?: string;
   active?: boolean;
+  inDev?: boolean;
 }
 
 export interface MetricCardData {
