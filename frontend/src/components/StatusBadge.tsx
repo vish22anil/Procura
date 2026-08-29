@@ -37,6 +37,14 @@ type BadgeType =
   | 'ready'
   | 'generating'
   | 'generated'
+  | 'pending'
+  | 'accepted'
+  | 'rejected'
+  | 'clarification_requested'
+  | 'clarification-requested'
+  | 'evidence-backed'
+  | 'human-verified'
+  | 'review-required'
   | 'default';
 
 interface StatusBadgeProps {
@@ -73,6 +81,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'active':
       case 'ready':
       case 'generated':
+      case 'accepted':
+      case 'human-verified':
+      case 'evidence-backed':
         return 'bg-emerald-50 text-emerald-800 border-emerald-200';
       case 'under-review':
       case 'ready_for_review':
@@ -86,6 +97,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'no-proposal':
         return 'bg-amber-50/80 text-amber-800 border-amber-200/80';
       case 'submitted':
+      case 'clarification_requested':
+      case 'clarification-requested':
         return 'bg-cyan-50 text-cyan-800 border-cyan-200';
       case 'evaluated':
       case 'analyzed':
@@ -95,6 +108,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'uploaded':
         return 'bg-cyan-50 text-cyan-800 border-cyan-200';
       case 'queued':
+      case 'pending':
+      case 'review-required':
         return 'bg-amber-50 text-amber-800 border-amber-200';
       case 'processing':
       case 'in_progress':
@@ -106,6 +121,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'failed':
       case 'does_not_meet':
       case 'does-not-meet':
+      case 'rejected':
         return 'bg-red-50 text-red-800 border-red-200';
 
       // Evaluation match statuses

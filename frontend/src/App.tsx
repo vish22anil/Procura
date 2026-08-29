@@ -8,6 +8,7 @@ import { RequirementsPage } from './pages/RequirementsPage';
 import { VendorsPage } from './pages/VendorsPage';
 import { ProposalsPage } from './pages/ProposalsPage';
 import { ProposalDetailPage } from './pages/ProposalDetailPage';
+import { ProposalReviewPage } from './pages/ProposalReviewPage';
 import { EvaluationPage } from './pages/EvaluationPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { ReportPreviewPage } from './pages/ReportPreviewPage';
@@ -30,10 +31,14 @@ export function App() {
             {/* 3. Create Procurement Page */}
             <Route path="/procurement/new" element={<CreateProcurementPage />} />
 
-            {/* 4. Proposal Detail View */}
+            {/* 4. Proposal Detail & Review Views */}
             <Route
               path="/procurement/:projectId/proposals/:proposalId"
               element={<ProposalDetailPage />}
+            />
+            <Route
+              path="/procurement/:projectId/proposals/:proposalId/review"
+              element={<ProposalReviewPage />}
             />
 
             {/* 5. Report Print Preview View */}

@@ -5,6 +5,7 @@ export * from './vendor';
 export * from './proposal';
 export * from './evaluation';
 export * from './report';
+export * from './review';
 
 export interface NavItem {
   id: string;

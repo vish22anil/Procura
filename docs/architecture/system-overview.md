@@ -15,6 +15,7 @@ graph TD
     subgraph Client Tier [1. Client Tier (Active - Phase 1 & 2)]
         FE[React + TypeScript + Vite + Tailwind CSS]
         WORKSPACE[Procurement Workspace - Projects, Requirements, Vendors, Proposals, Evaluation, Reports]
+        REVIEW[Human Review & Evidence Inspector Workspace]
         UI_STATE[Real-time Connection & Health Monitor]
     end
 
@@ -28,6 +29,7 @@ graph TD
         PROC_SVC[Procurement Orchestration Service]
         VENDOR_SVC[Vendor Registry & Scoring Service]
         PROP_SVC[Proposal Lifecycle Service]
+        REVIEW_SVC[Review & Clarification Service]
         EVAL_SVC[Evaluation & Comparison Service]
         REPORT_SVC[Reporting & Export Engine]
         AUDIT_SVC[Provenance & Audit Trail Service]
@@ -60,6 +62,7 @@ graph TD
     API --> PROC_SVC
     API --> VENDOR_SVC
     API --> PROP_SVC
+    API --> REVIEW_SVC
     API --> EVAL_SVC
     API --> REPORT_SVC
     API --> AUDIT_SVC
@@ -74,6 +77,10 @@ graph TD
     TEXT_NORM --> CLAUSE_EXTRACT
 
     CLAUSE_EXTRACT --> CITATION
+    CLAUSE_EXTRACT --> REVIEW_SVC
+    REVIEW_SVC --> EVAL_SVC
+
+    CITATION --> EVAL_SVC
     CLAUSE_EXTRACT --> RULE_CALC
     CLAUSE_EXTRACT --> RISK_AUDIT
     CLAUSE_EXTRACT --> SEM_MATCH
@@ -86,29 +93,38 @@ graph TD
 
 ---
 
-## 3. End-to-End Decision & Reporting Workflow
+## 3. Human-in-the-Loop Validation Pipeline
 
 ```text
-Requirement (Procurement Criteria Definition)
-     │
-     ▼
 Proposal (Unstructured Multi-Vendor PDF Ingestion)
      │
      ▼
-Evidence (OCR Text/Table Extraction & Coordinate Grounding) [Future Implementation]
+Document Processing (Binary Validation, PDF Vectorization & OCR) [Future Implementation]
      │
      ▼
-Evaluation (Deterministic Rule Calculations & Multi-Vendor Comparison) [Future Implementation]
+Extraction (Line-Item Pricing, SLA Clauses, Penalties) [Future Implementation]
      │
      ▼
-Audit / Provenance (Cryptographic Timestamps, Action Trail & Citation Coordinates) [Future Implementation]
+Evidence (Bounding Box Coordinates, Page Anchors, Excerpts) [Future Implementation]
      │
      ▼
-Executive Reporting (PDF Brief, CSV Matrix, JSON Schema Export)
+Human Review (Procurement Officer Inspector: Accept / Reject / Clarify)
      │
      ▼
-Human Decision (Formal Sign-Off, Governance Award & Provenance Log)
+Verified Finding (Grounded, Immutable Finding Record)
+     │
+     ▼
+Evaluation (Multi-Vendor Comparison Matrix & Rule Math) [Future Implementation]
+     │
+     ▼
+Audit / Provenance (Cryptographic Timestamps & Action Trails) [Future Implementation]
+     │
+     ▼
+Decision (Executive Award Brief & Sign-off Governance)
 ```
+
+> [!IMPORTANT]
+> **Core Governance Principle:** AI-generated findings are not automatically treated as verified procurement facts. Human review is the mandatory validation step before any extracted clause or pricing parameter influences official scoring matrices or contract award decisions.
 
 ---
 
@@ -116,10 +132,10 @@ Human Decision (Formal Sign-Off, Governance Award & Provenance Log)
 
 | Component | Status | Current Scope (Active Frontend) | Planned Backend & Intelligence Scope |
 | :--- | :--- | :--- | :--- |
-| **Workspace Navigation** | Complete (Phase 1 & 2) | All 6 tabs active (Overview, Requirements, Vendors, Proposals, Evaluation, Reports) | Real-time SSE/WebSocket event pipeline |
-| **Executive Reporting & Print** | Complete (Phase 1.5) | Executive brief, printable PDF preview (`window.print`), print-optimized CSS | Backend headless Chrome/Weasyprint PDF generator |
-| **Export Center** | Complete (Phase 1.5) | Client-side verified JSON & CSV dataset exports | Server-side digitally signed audit exports |
-| **Audit & Provenance Foundation** | Complete (Phase 1.5) | Timeline UI with empty state (`AuditEvent`, `ProvenanceRecord` models) | Immutable PostgreSQL audit log events |
-| **Comparison Matrix & Evaluation** | Complete (Phase 1.4) | Dynamic vendor columns, sticky requirements, commercial/technical/risk cards | Multi-criteria scoring & deterministic cost math |
+| **Interactive Human Review** | Complete (Phase 1.6) | 3-panel split layout (`DocumentPageNavigator`, `EvidenceDocumentViewer`, `FindingInspector`) | Live OCR page sync & finding streaming |
+| **Evidence Grounding Foundation** | Complete (Phase 1.6) | `EvidenceHighlightOverlay` & `EvidenceCard` with bounding box support | PDF pixel coordinate annotation pipeline |
+| **Clarification Request Workflow**| Complete (Phase 1.6) | `ClarificationRequestModal` with user-entered questions | Vendor portal notification dispatcher |
+| **Executive Reporting & Export** | Complete (Phase 1.5) | Executive brief, printable PDF preview (`window.print`), CSV & JSON exports | Server-side cryptographic PDF generation |
+| **Comparison Matrix & Evaluation**| Complete (Phase 1.4) | Dynamic vendor columns, sticky requirements, commercial/technical/risk cards | Multi-criteria scoring & deterministic cost math |
 | **Document Processing & OCR** | Future Implementation | Dropzone validation & viewer foundation shell | Python PDF table/text extraction service |
 | **AI Intelligence & Evaluation** | Future Implementation | Grounding evidence containers ready for coordinates | SLA extraction & RAG citation engine |

@@ -8,6 +8,8 @@ import {
   Clock,
   FileCheck2,
   Hash,
+  ShieldCheck,
+  ArrowRight,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { StatusBadge } from '../components/StatusBadge';
@@ -85,13 +87,24 @@ export const ProposalDetailPage: React.FC = () => {
         ]}
         badge={<StatusBadge label={proposal.processingStatus} />}
         actions={
-          <Link
-            to={`/procurement/${project.id}/proposals`}
-            className="inline-flex items-center space-x-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>All Proposals</span>
-          </Link>
+          <div className="flex items-center space-x-3">
+            <Link
+              to={`/procurement/${project.id}/proposals/${proposal.id}/review`}
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+            >
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <span>Open Review Workspace</span>
+              <ArrowRight className="h-3.5 w-3.5 ml-0.5" />
+            </Link>
+
+            <Link
+              to={`/procurement/${project.id}/proposals`}
+              className="inline-flex items-center space-x-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>All Proposals</span>
+            </Link>
+          </div>
         }
       />
 
