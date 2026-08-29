@@ -34,11 +34,12 @@ interface TabItem {
 export const ProjectWorkspacePage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const location = useLocation();
-  const { getProject, getRequirements, getVendors } = useProcurement();
+  const { getProject, getRequirements, getVendors, getProposals } = useProcurement();
 
   const project = projectId ? getProject(projectId) : undefined;
   const requirements = projectId ? getRequirements(projectId) : [];
   const vendors = projectId ? getVendors(projectId) : [];
+  const proposals = projectId ? getProposals(projectId) : [];
 
   if (!project) {
     return (
@@ -65,7 +66,8 @@ export const ProjectWorkspacePage: React.FC = () => {
   const currentPath = location.pathname;
   const isRequirements = currentPath.endsWith('/requirements');
   const isVendors = currentPath.endsWith('/vendors');
-  const isOverview = !isRequirements && !isVendors;
+  const isProposals = currentPath.includes('/proposals');
+  const isOverview = !isRequirements && !isVendors && !isProposals;
 
   const tabs: TabItem[] = [
     {
@@ -91,9 +93,9 @@ export const ProjectWorkspacePage: React.FC = () => {
     {
       id: 'proposals',
       label: 'Proposals',
-      path: '#proposals',
+      path: `/procurement/${project.id}/proposals`,
       icon: FileSpreadsheet,
-      inDev: true,
+      count: proposals.length,
     },
     {
       id: 'evaluation',
@@ -174,10 +176,9 @@ export const ProjectWorkspacePage: React.FC = () => {
         {/* Proposals */}
         <MetricCard
           label="Proposals Ingested"
-          value="0"
-          description="Coming in Phase 3"
+          value={proposals.length}
+          description="Uploaded vendor submissions"
           icon={<FileSpreadsheet className="h-4 w-4" />}
-          isPlaceholder={true}
         />
       </div>
 
@@ -189,7 +190,8 @@ export const ProjectWorkspacePage: React.FC = () => {
             const isActive =
               (tab.id === 'overview' && isOverview) ||
               (tab.id === 'requirements' && isRequirements) ||
-              (tab.id === 'vendors' && isVendors);
+              (tab.id === 'vendors' && isVendors) ||
+              (tab.id === 'proposals' && isProposals);
 
             if (tab.inDev) {
               return (

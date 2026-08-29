@@ -6,6 +6,8 @@ import { CreateProcurementPage } from './pages/CreateProcurementPage';
 import { ProjectWorkspacePage } from './pages/ProjectWorkspacePage';
 import { RequirementsPage } from './pages/RequirementsPage';
 import { VendorsPage } from './pages/VendorsPage';
+import { ProposalsPage } from './pages/ProposalsPage';
+import { ProposalDetailPage } from './pages/ProposalDetailPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProcurementProvider } from './context/ProcurementContext';
 
@@ -25,15 +27,23 @@ export function App() {
             {/* 3. Create Procurement Page */}
             <Route path="/procurement/new" element={<CreateProcurementPage />} />
 
-            {/* 4. Project Workspace with Nested Tabs */}
+            {/* 4. Proposal Detail View */}
+            <Route
+              path="/procurement/:projectId/proposals/:proposalId"
+              element={<ProposalDetailPage />}
+            />
+
+            {/* 5. Project Workspace with Nested Tabs */}
             <Route path="/procurement/:projectId" element={<ProjectWorkspacePage />}>
               {/* Requirements tab */}
               <Route path="requirements" element={<RequirementsPage />} />
               {/* Vendors tab */}
               <Route path="vendors" element={<VendorsPage />} />
+              {/* Proposals tab */}
+              <Route path="proposals" element={<ProposalsPage />} />
             </Route>
 
-            {/* 5. Placeholder Navigation Routes */}
+            {/* 6. Placeholder Navigation Routes */}
             <Route
               path="/vendors"
               element={

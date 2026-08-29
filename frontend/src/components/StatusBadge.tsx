@@ -13,6 +13,13 @@ type BadgeType =
   | 'no-proposal'
   | 'submitted'
   | 'evaluated'
+  | 'uploaded'
+  | 'queued'
+  | 'processing'
+  | 'analyzed'
+  | 'needs_review'
+  | 'needs-review'
+  | 'failed'
   | 'default';
 
 interface StatusBadgeProps {
@@ -33,6 +40,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
   const getStyles = (type: BadgeType) => {
     switch (type) {
+      // Requirements importance
       case 'mandatory':
         return 'bg-red-50 text-red-700 border-red-200';
       case 'high':
@@ -41,6 +49,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'low':
         return 'bg-slate-100 text-slate-600 border-slate-200';
+
+      // Project lifecycle
       case 'draft':
         return 'bg-slate-100 text-slate-700 border-slate-300';
       case 'active':
@@ -49,15 +59,37 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         return 'bg-purple-50 text-purple-700 border-purple-200';
       case 'completed':
         return 'bg-teal-50 text-teal-800 border-teal-200';
+
+      // Vendor / Proposal status
       case 'no-proposal':
         return 'bg-amber-50/80 text-amber-800 border-amber-200/80';
       case 'submitted':
         return 'bg-cyan-50 text-cyan-800 border-cyan-200';
       case 'evaluated':
         return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+
+      // Proposal processing lifecycle
+      case 'uploaded':
+        return 'bg-cyan-50 text-cyan-800 border-cyan-200';
+      case 'queued':
+        return 'bg-amber-50 text-amber-800 border-amber-200';
+      case 'processing':
+        return 'bg-purple-50 text-purple-800 border-purple-200';
+      case 'analyzed':
+        return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+      case 'needs_review':
+      case 'needs-review':
+        return 'bg-orange-50 text-orange-800 border-orange-200';
+      case 'failed':
+        return 'bg-red-50 text-red-800 border-red-200';
+
       default:
         return 'bg-slate-100 text-slate-700 border-slate-200';
     }
+  };
+
+  const formatLabel = (text: string) => {
+    return text.replace(/_/g, ' ');
   };
 
   const sizeClasses =
@@ -71,7 +103,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         normalizedVariant
       )}`}
     >
-      {label}
+      {formatLabel(label)}
     </span>
   );
 };

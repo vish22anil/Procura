@@ -9,12 +9,16 @@ import {
   Target,
 } from 'lucide-react';
 import { ProcurementProject } from '../types';
+import { useProcurement } from '../context/ProcurementContext';
 
 interface WorkspaceOverviewTabProps {
   project: ProcurementProject;
 }
 
 export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ project }) => {
+  const { getProposals } = useProcurement();
+  const proposals = getProposals(project.id);
+
   return (
     <div className="space-y-6">
       {/* Scope and Objectives Grid */}
@@ -96,20 +100,23 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           </Link>
 
           {/* Step 3: Proposals */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 opacity-80">
+          <Link
+            to={`/procurement/${project.id}/proposals`}
+            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-slate-500">
+              <span className="text-[11px] font-bold uppercase text-emerald-800">
                 3. Proposals
               </span>
-              <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+              <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-700">
-              Ingest & Parse
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
+              Ingest Proposals
             </div>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Coming in Phase 3
+            <p className="mt-1 text-[11px] text-slate-500">
+              {proposals.length} proposals uploaded
             </p>
-          </div>
+          </Link>
 
           {/* Step 4: AI Evaluation */}
           <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 opacity-80">
@@ -123,7 +130,7 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
               AI Decision Matrix
             </div>
             <p className="mt-1 text-[11px] text-slate-400">
-              Coming in Phase 3
+              Coming in Phase 4
             </p>
           </div>
         </div>

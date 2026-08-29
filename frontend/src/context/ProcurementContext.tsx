@@ -6,6 +6,9 @@ import {
   CreateRequirementInput,
   Vendor,
   CreateVendorInput,
+  Proposal,
+  CreateProposalInput,
+  ProposalProcessingStatus,
 } from '../types';
 
 interface ProcurementContextType {
@@ -16,6 +19,12 @@ interface ProcurementContextType {
   addRequirement: (input: CreateRequirementInput) => Requirement;
   getVendors: (projectId: string) => Vendor[];
   addVendor: (input: CreateVendorInput) => Vendor;
+  proposals: Proposal[];
+  getProposals: (projectId: string) => Proposal[];
+  getProposalById: (proposalId: string) => Proposal | undefined;
+  addProposal: (input: CreateProposalInput) => Proposal;
+  deleteProposal: (proposalId: string) => void;
+  updateProposalStatus: (proposalId: string, status: ProposalProcessingStatus) => void;
 }
 
 const ProcurementContext = createContext<ProcurementContextType | undefined>(undefined);
@@ -23,6 +32,7 @@ const ProcurementContext = createContext<ProcurementContextType | undefined>(und
 const STORAGE_KEY_PROJECTS = 'procura_client_projects_v1';
 const STORAGE_KEY_REQUIREMENTS = 'procura_client_requirements_v1';
 const STORAGE_KEY_VENDORS = 'procura_client_vendors_v1';
+const STORAGE_KEY_PROPOSALS = 'procura_client_proposals_v1';
 
 export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [projects, setProjects] = useState<ProcurementProject[]>(() => {
@@ -52,6 +62,15 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   });
 
+  const [proposals, setProposals] = useState<Proposal[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_PROPOSALS);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
@@ -75,6 +94,14 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
       console.warn('Failed to persist vendors to localStorage', e);
     }
   }, [vendors]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_PROPOSALS, JSON.stringify(proposals));
+    } catch (e) {
+      console.warn('Failed to persist proposals to localStorage', e);
+    }
+  }, [proposals]);
 
   const getProject = (id: string) => {
     return projects.find((p) => p.id === id);
@@ -161,6 +188,84 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return newVendor;
   };
 
+  const getProposals = (projectId: string) => {
+    return proposals.filter((p) => p.projectId === projectId);
+  };
+
+  const getProposalById = (proposalId: string) => {
+    return proposals.find((p) => p.id === proposalId);
+  };
+
+  const addProposal = (input: CreateProposalInput): Proposal => {
+    const newProposal: Proposal = {
+      id: `prop-${Date.now()}`,
+      projectId: input.projectId,
+      vendorId: input.vendorId,
+      vendorName: input.vendorName,
+      fileName: input.fileName,
+      fileSize: input.fileSize,
+      fileType: input.fileType,
+      uploadedAt: new Date().toISOString(),
+      processingStatus: 'uploaded',
+      notes: input.notes,
+      checksum: `sha256-${Math.random().toString(36).substring(2, 12)}`,
+    };
+
+    setProposals((prev) => [newProposal, ...prev]);
+
+    // Update vendor proposalStatus
+    setVendors((prev) =>
+      prev.map((v) =>
+        v.id === input.vendorId ? { ...v, proposalStatus: 'Submitted' } : v
+      )
+    );
+
+    // Update project proposalsCount
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === input.projectId
+          ? { ...p, proposalsCount: (p.proposalsCount || 0) + 1 }
+          : p
+      )
+    );
+
+    return newProposal;
+  };
+
+  const deleteProposal = (proposalId: string) => {
+    const target = proposals.find((p) => p.id === proposalId);
+    if (!target) return;
+
+    setProposals((prev) => prev.filter((p) => p.id !== proposalId));
+
+    // Update project proposalsCount
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === target.projectId
+          ? { ...p, proposalsCount: Math.max(0, (p.proposalsCount || 1) - 1) }
+          : p
+      )
+    );
+
+    // If no other proposals for this vendor, reset vendor status
+    const remainingForVendor = proposals.filter(
+      (p) => p.vendorId === target.vendorId && p.id !== proposalId
+    );
+    if (remainingForVendor.length === 0) {
+      setVendors((prev) =>
+        prev.map((v) =>
+          v.id === target.vendorId ? { ...v, proposalStatus: 'No proposal' } : v
+        )
+      );
+    }
+  };
+
+  const updateProposalStatus = (proposalId: string, status: ProposalProcessingStatus) => {
+    setProposals((prev) =>
+      prev.map((p) => (p.id === proposalId ? { ...p, processingStatus: status } : p))
+    );
+  };
+
   return (
     <ProcurementContext.Provider
       value={{
@@ -171,6 +276,12 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
         addRequirement,
         getVendors,
         addVendor,
+        proposals,
+        getProposals,
+        getProposalById,
+        addProposal,
+        deleteProposal,
+        updateProposalStatus,
       }}
     >
       {children}

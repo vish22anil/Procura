@@ -2,6 +2,7 @@ export * from './health';
 export * from './procurement';
 export * from './requirement';
 export * from './vendor';
+export * from './proposal';
 
 export interface NavItem {
   id: string;
