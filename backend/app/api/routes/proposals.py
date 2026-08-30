@@ -211,6 +211,12 @@ def get_proposal_document(
     # Verify physical file existence
     file_path = Path(proposal.stored_filename)
     if not file_path.exists():
+        try:
+            file_path = storage_service.get_file_path(proposal.stored_filename)
+        except Exception:
+            pass
+
+    if not file_path.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Stored document file for proposal '{proposal.original_filename}' was not found on storage.",
@@ -242,6 +248,12 @@ def get_direct_proposal_document(
         )
 
     file_path = Path(proposal.stored_filename)
+    if not file_path.exists():
+        try:
+            file_path = storage_service.get_file_path(proposal.stored_filename)
+        except Exception:
+            pass
+
     if not file_path.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
