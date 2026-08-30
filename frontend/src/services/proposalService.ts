@@ -1,53 +1,54 @@
 import { apiFetch } from './api';
 import { Proposal, CreateProposalInput } from '../types';
 
-/**
- * Interface contract for future Procura Proposal & Document Ingestion API
- */
-export interface ProposalServiceContract {
-  getProposals(projectId: string): Promise<Proposal[]>;
-  getProposalById(projectId: string, proposalId: string): Promise<Proposal | null>;
-  uploadProposal(projectId: string, input: CreateProposalInput): Promise<Proposal>;
-  deleteProposal(projectId: string, proposalId: string): Promise<{ success: boolean }>;
+export function normalizeProposal(raw: any, vendorNameFallback?: string): Proposal {
+  return {
+    id: raw.id,
+    projectId: raw.project_id,
+    vendorId: raw.vendor_id,
+    vendorName: vendorNameFallback || raw.vendor_name || 'Participating Supplier',
+    fileName: raw.original_filename || raw.fileName,
+    fileSize: raw.file_size !== undefined ? Number(raw.file_size) : raw.fileSize,
+    fileType: raw.mime_type || raw.fileType || 'application/pdf',
+    uploadedAt: raw.uploaded_at || raw.uploadedAt,
+    processingStatus: raw.processing_status || raw.processingStatus || 'uploaded',
+    notes: raw.notes,
+    checksum: raw.checksum_sha256 || raw.checksum,
+  };
 }
 
 /**
- * Production API Service Implementation
- * Ready for future backend endpoints:
- * - GET    /api/v1/procurements/:projectId/proposals
- * - POST   /api/v1/procurements/:projectId/proposals (multipart/form-data)
- * - GET    /api/v1/procurements/:projectId/proposals/:proposalId
- * - DELETE /api/v1/procurements/:projectId/proposals/:proposalId
+ * Production Proposal & Document Staging API Client
  */
-export const proposalApiService: ProposalServiceContract = {
+export const proposalApiService = {
   async getProposals(projectId: string): Promise<Proposal[]> {
-    return await apiFetch<Proposal[]>(`/procurements/${projectId}/proposals`);
+    const rawList = await apiFetch<any[]>(`/procurements/${projectId}/proposals`);
+    return rawList.map((p) => normalizeProposal(p));
   },
 
-  async getProposalById(projectId: string, proposalId: string): Promise<Proposal | null> {
-    return await apiFetch<Proposal>(`/procurements/${projectId}/proposals/${proposalId}`);
+  async getProposalById(proposalId: string): Promise<Proposal> {
+    const raw = await apiFetch<any>(`/proposals/${proposalId}`);
+    return normalizeProposal(raw);
   },
 
   async uploadProposal(projectId: string, input: CreateProposalInput): Promise<Proposal> {
-    // When backend is active, multipart/form-data will be used:
     const formData = new FormData();
-    formData.append('vendorId', input.vendorId);
+    formData.append('vendor_id', input.vendorId);
     if (input.notes) formData.append('notes', input.notes);
-    if (input.file) formData.append('file', input.file);
+    if (input.file) {
+      formData.append('file', input.file, input.fileName);
+    }
 
-    return await apiFetch<Proposal>(`/procurements/${projectId}/proposals`, {
+    const raw = await apiFetch<any>(`/procurements/${projectId}/proposals`, {
       method: 'POST',
       body: formData,
-      headers: {
-        // Omitting Content-Type allows the browser to set multipart/form-data boundary automatically
-      },
     });
+    return normalizeProposal(raw, input.vendorName);
   },
 
-  async deleteProposal(projectId: string, proposalId: string): Promise<{ success: boolean }> {
-    return await apiFetch<{ success: boolean }>(
-      `/procurements/${projectId}/proposals/${proposalId}`,
-      { method: 'DELETE' }
-    );
+  async deleteProposal(projectId: string, proposalId: string): Promise<void> {
+    await apiFetch<void>(`/procurements/${projectId}/proposals/${proposalId}`, {
+      method: 'DELETE',
+    });
   },
 };

@@ -1,16 +1,38 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, FolderKanban, Calendar, ArrowRight, Shield } from 'lucide-react';
+import {
+  Plus,
+  FolderKanban,
+  Calendar,
+  ArrowRight,
+  RefreshCw,
+  AlertCircle,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
 import { StatusBadge } from '../components/StatusBadge';
 import { useProcurement } from '../context/ProcurementContext';
-import { useHealthCheck } from '../hooks/useHealthCheck';
 
 export const ProcurementListPage: React.FC = () => {
   const navigate = useNavigate();
-  const { projects } = useProcurement();
-  const { state: apiState } = useHealthCheck();
+  const { projects, isLoading, error, refreshProjects } = useProcurement();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+
+  const categories = Array.from(new Set(projects.map((p) => p.category).filter(Boolean)));
+
+  const filteredProjects = projects.filter((p) => {
+    const matchesSearch =
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (p.category && p.category.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    const matchesCategory = selectedCategory === 'ALL' || p.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="space-y-6">
@@ -23,40 +45,84 @@ export const ProcurementListPage: React.FC = () => {
           { label: 'Procurement Projects' },
         ]}
         actions={
-          <Link
-            to="/procurement/new"
-            className="inline-flex items-center space-x-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-4 py-2 text-xs shadow-xs transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            <span>New Procurement</span>
-          </Link>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => refreshProjects()}
+              className="inline-flex items-center space-x-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium px-3 py-2 text-xs shadow-xs transition-colors"
+              title="Refresh project list"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-emerald-700' : ''}`} />
+              <span>Refresh</span>
+            </button>
+            <Link
+              to="/procurement/new"
+              className="inline-flex items-center space-x-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-4 py-2 text-xs shadow-xs transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              <span>New Procurement</span>
+            </Link>
+          </div>
         }
       />
 
-      {/* Backend Connection Information Banner */}
-      <div className="flex items-center justify-between rounded-lg bg-slate-50 border border-slate-200 px-4 py-2.5 text-xs text-slate-600">
-        <div className="flex items-center space-x-2">
-          <Shield className="h-4 w-4 text-emerald-700" />
-          <span>
-            API Endpoint:{' '}
-            <code className="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-[11px]">
-              GET /api/v1/procurements
-            </code>
+      {/* Filter and Search Toolbar */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="relative w-full sm:w-80">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search projects or categories..."
+            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+          />
+        </div>
+
+        <div className="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="flex items-center space-x-2">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            >
+              <option value="ALL">All Categories</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <span className="text-xs text-slate-400 font-medium">
+            {filteredProjects.length} Project{filteredProjects.length === 1 ? '' : 's'}
           </span>
         </div>
-        <span className="text-slate-400 font-medium text-[11px]">
-          {apiState === 'connected'
-            ? 'Backend live (Pending procurement schema integration)'
-            : 'Backend offline (Running in local client mode)'}
-        </span>
       </div>
 
+      {error && (
+        <div className="flex items-center space-x-2 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+          <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-600" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Projects List or Empty State */}
-      {projects.length === 0 ? (
+      {isLoading ? (
+        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-xs">
+          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-emerald-700 mb-2" />
+          <p className="text-xs text-slate-500">Loading procurement projects from database...</p>
+        </div>
+      ) : filteredProjects.length === 0 ? (
         <EmptyState
           icon={FolderKanban}
-          title="No procurement projects yet"
-          description="Create your first procurement project to begin evaluating vendors."
+          title={searchQuery ? 'No matching projects found' : 'No procurement projects yet'}
+          description={
+            searchQuery
+              ? 'Try adjusting your search criteria or clear filters.'
+              : 'Create your first procurement project to define criteria and evaluate proposals.'
+          }
           action={
             <button
               onClick={() => navigate('/procurement/new')}
@@ -66,7 +132,6 @@ export const ProcurementListPage: React.FC = () => {
               <span>Create First Procurement</span>
             </button>
           }
-          footerNote="Projects will automatically sync from PostgreSQL once the backend API domain endpoints are activated."
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
@@ -97,8 +162,8 @@ export const ProcurementListPage: React.FC = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {projects.map((project) => (
+              <tbody className="divide-y divide-slate-100 font-normal">
+                {filteredProjects.map((project) => (
                   <tr
                     key={project.id}
                     className="hover:bg-slate-50/60 transition-colors group cursor-pointer"

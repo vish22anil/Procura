@@ -14,7 +14,9 @@ export type ProjectStatus =
   | 'Active'
   | 'Under Review'
   | 'Completed'
-  | 'Archived';
+  | 'Archived'
+  | 'Awarded'
+  | 'awarded';
 
 export interface ProcurementProject {
   id: string;

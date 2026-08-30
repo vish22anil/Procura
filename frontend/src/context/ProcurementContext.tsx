@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   ProcurementProject,
   CreateProcurementInput,
@@ -9,144 +9,122 @@ import {
   Proposal,
   CreateProposalInput,
   ProposalProcessingStatus,
+  AuditEvent,
 } from '../types';
+import { procurementApiService } from '../services/procurementService';
+import { proposalApiService } from '../services/proposalService';
+import { reportApiService } from '../services/reportService';
+import { ApiError } from '../services/api';
 
 interface ProcurementContextType {
   projects: ProcurementProject[];
+  isLoading: boolean;
+  error: string | null;
+  refreshProjects: () => Promise<void>;
   getProject: (id: string) => ProcurementProject | undefined;
-  createProject: (input: CreateProcurementInput) => ProcurementProject;
+  createProject: (input: CreateProcurementInput) => Promise<ProcurementProject>;
   getRequirements: (projectId: string) => Requirement[];
-  addRequirement: (input: CreateRequirementInput) => Requirement;
+  addRequirement: (input: CreateRequirementInput) => Promise<Requirement>;
   getVendors: (projectId: string) => Vendor[];
-  addVendor: (input: CreateVendorInput) => Vendor;
+  addVendor: (input: CreateVendorInput) => Promise<Vendor>;
   proposals: Proposal[];
   getProposals: (projectId: string) => Proposal[];
   getProposalById: (proposalId: string) => Proposal | undefined;
-  addProposal: (input: CreateProposalInput) => Proposal;
-  deleteProposal: (proposalId: string) => void;
+  addProposal: (input: CreateProposalInput) => Promise<Proposal>;
+  deleteProposal: (proposalId: string) => Promise<void>;
   updateProposalStatus: (proposalId: string, status: ProposalProcessingStatus) => void;
+  loadProjectWorkspace: (projectId: string) => Promise<void>;
+  auditEvents: AuditEvent[];
+  getAuditEvents: (projectId: string) => AuditEvent[];
+  loadAuditEvents: (projectId: string) => Promise<AuditEvent[]>;
 }
 
 const ProcurementContext = createContext<ProcurementContextType | undefined>(undefined);
 
-const STORAGE_KEY_PROJECTS = 'procura_client_projects_v1';
-const STORAGE_KEY_REQUIREMENTS = 'procura_client_requirements_v1';
-const STORAGE_KEY_VENDORS = 'procura_client_vendors_v1';
-const STORAGE_KEY_PROPOSALS = 'procura_client_proposals_v1';
-
 export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [projects, setProjects] = useState<ProcurementProject[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_PROJECTS);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [projects, setProjects] = useState<ProcurementProject[]>([]);
+  const [requirements, setRequirements] = useState<Requirement[]>([]);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [requirements, setRequirements] = useState<Requirement[]>(() => {
+  // Initial load of projects from PostgreSQL via FastAPI backend
+  const refreshProjects = useCallback(async () => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_REQUIREMENTS);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
+      setIsLoading(true);
+      setError(null);
+      const data = await procurementApiService.getProcurements();
+      setProjects(data);
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? err.message : 'Unable to connect to Procura API.';
+      setError(message);
+      console.warn('[Procura API] Project listing error:', message);
+    } finally {
+      setIsLoading(false);
     }
-  });
-
-  const [vendors, setVendors] = useState<Vendor[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_VENDORS);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [proposals, setProposals] = useState<Proposal[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_PROPOSALS);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
-    } catch (e) {
-      console.warn('Failed to persist projects to localStorage', e);
-    }
-  }, [projects]);
+    refreshProjects();
+  }, [refreshProjects]);
 
-  useEffect(() => {
+  // Load all child resources for a specific project workspace from backend
+  const loadProjectWorkspace = useCallback(async (projectId: string) => {
     try {
-      localStorage.setItem(STORAGE_KEY_REQUIREMENTS, JSON.stringify(requirements));
-    } catch (e) {
-      console.warn('Failed to persist requirements to localStorage', e);
-    }
-  }, [requirements]);
+      // 1. Fetch requirements
+      const reqs = await procurementApiService.getRequirements(projectId);
+      setRequirements((prev) => [
+        ...prev.filter((r) => r.projectId !== projectId),
+        ...reqs,
+      ]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_VENDORS, JSON.stringify(vendors));
-    } catch (e) {
-      console.warn('Failed to persist vendors to localStorage', e);
-    }
-  }, [vendors]);
+      // 2. Fetch vendors
+      const vens = await procurementApiService.getVendors(projectId);
+      setVendors((prev) => [
+        ...prev.filter((v) => v.projectId !== projectId),
+        ...vens,
+      ]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_PROPOSALS, JSON.stringify(proposals));
-    } catch (e) {
-      console.warn('Failed to persist proposals to localStorage', e);
+      // 3. Fetch proposals
+      const props = await proposalApiService.getProposals(projectId);
+      setProposals((prev) => [
+        ...prev.filter((p) => p.projectId !== projectId),
+        ...props,
+      ]);
+
+      // 4. Fetch audit events
+      const events = await reportApiService.getAuditEvents(projectId);
+      setAuditEvents((prev) => [
+        ...prev.filter((e) => e.projectId !== projectId),
+        ...events,
+      ]);
+    } catch (err) {
+      console.warn(`[Procura API] Workspace load error for project ${projectId}:`, err);
     }
-  }, [proposals]);
+  }, []);
 
   const getProject = (id: string) => {
     return projects.find((p) => p.id === id);
   };
 
-  const createProject = (input: CreateProcurementInput): ProcurementProject => {
-    const newProject: ProcurementProject = {
-      id: `proc-${Date.now()}`,
-      name: input.name,
-      description: input.description,
-      category: input.category,
-      budget: input.budget,
-      currency: input.currency,
-      deadline: input.deadline,
-      evaluationObjective: input.evaluationObjective,
-      status: 'Draft',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      requirementsCount: 0,
-      vendorsCount: 0,
-      proposalsCount: 0,
-    };
-
-    setProjects((prev) => [newProject, ...prev]);
-    return newProject;
+  const createProject = async (input: CreateProcurementInput): Promise<ProcurementProject> => {
+    const created = await procurementApiService.createProcurement(input);
+    setProjects((prev) => [created, ...prev]);
+    return created;
   };
 
   const getRequirements = (projectId: string) => {
     return requirements.filter((r) => r.projectId === projectId);
   };
 
-  const addRequirement = (input: CreateRequirementInput): Requirement => {
-    const newReq: Requirement = {
-      id: `req-${Date.now()}`,
-      projectId: input.projectId,
-      name: input.name,
-      description: input.description,
-      category: input.category,
-      importance: input.importance,
-      createdAt: new Date().toISOString(),
-    };
+  const addRequirement = async (input: CreateRequirementInput): Promise<Requirement> => {
+    const created = await procurementApiService.createRequirement(input);
+    setRequirements((prev) => [...prev, created]);
 
-    setRequirements((prev) => [newReq, ...prev]);
-
-    // Update count in project
+    // Update count in projects state
     setProjects((prev) =>
       prev.map((p) =>
         p.id === input.projectId
@@ -155,28 +133,18 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
       )
     );
 
-    return newReq;
+    return created;
   };
 
   const getVendors = (projectId: string) => {
     return vendors.filter((v) => v.projectId === projectId);
   };
 
-  const addVendor = (input: CreateVendorInput): Vendor => {
-    const newVendor: Vendor = {
-      id: `ven-${Date.now()}`,
-      projectId: input.projectId,
-      name: input.name,
-      description: input.description,
-      contactEmail: input.contactEmail,
-      website: input.website,
-      proposalStatus: 'No proposal',
-      createdAt: new Date().toISOString(),
-    };
+  const addVendor = async (input: CreateVendorInput): Promise<Vendor> => {
+    const created = await procurementApiService.createVendor(input);
+    setVendors((prev) => [...prev, created]);
 
-    setVendors((prev) => [newVendor, ...prev]);
-
-    // Update count in project
+    // Update count in projects state
     setProjects((prev) =>
       prev.map((p) =>
         p.id === input.projectId
@@ -185,7 +153,7 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
       )
     );
 
-    return newVendor;
+    return created;
   };
 
   const getProposals = (projectId: string) => {
@@ -196,24 +164,11 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return proposals.find((p) => p.id === proposalId);
   };
 
-  const addProposal = (input: CreateProposalInput): Proposal => {
-    const newProposal: Proposal = {
-      id: `prop-${Date.now()}`,
-      projectId: input.projectId,
-      vendorId: input.vendorId,
-      vendorName: input.vendorName,
-      fileName: input.fileName,
-      fileSize: input.fileSize,
-      fileType: input.fileType,
-      uploadedAt: new Date().toISOString(),
-      processingStatus: 'uploaded',
-      notes: input.notes,
-      checksum: `sha256-${Math.random().toString(36).substring(2, 12)}`,
-    };
+  const addProposal = async (input: CreateProposalInput): Promise<Proposal> => {
+    const uploaded = await proposalApiService.uploadProposal(input.projectId, input);
+    setProposals((prev) => [uploaded, ...prev]);
 
-    setProposals((prev) => [newProposal, ...prev]);
-
-    // Update vendor proposalStatus
+    // Update vendor proposal status
     setVendors((prev) =>
       prev.map((v) =>
         v.id === input.vendorId ? { ...v, proposalStatus: 'Submitted' } : v
@@ -229,16 +184,17 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
       )
     );
 
-    return newProposal;
+    return uploaded;
   };
 
-  const deleteProposal = (proposalId: string) => {
+  const deleteProposal = async (proposalId: string): Promise<void> => {
     const target = proposals.find((p) => p.id === proposalId);
     if (!target) return;
 
+    await proposalApiService.deleteProposal(target.projectId, proposalId);
     setProposals((prev) => prev.filter((p) => p.id !== proposalId));
 
-    // Update project proposalsCount
+    // Update project proposals count
     setProjects((prev) =>
       prev.map((p) =>
         p.id === target.projectId
@@ -246,18 +202,6 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
           : p
       )
     );
-
-    // If no other proposals for this vendor, reset vendor status
-    const remainingForVendor = proposals.filter(
-      (p) => p.vendorId === target.vendorId && p.id !== proposalId
-    );
-    if (remainingForVendor.length === 0) {
-      setVendors((prev) =>
-        prev.map((v) =>
-          v.id === target.vendorId ? { ...v, proposalStatus: 'No proposal' } : v
-        )
-      );
-    }
   };
 
   const updateProposalStatus = (proposalId: string, status: ProposalProcessingStatus) => {
@@ -266,10 +210,26 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
     );
   };
 
+  const getAuditEvents = (projectId: string) => {
+    return auditEvents.filter((e) => e.projectId === projectId);
+  };
+
+  const loadAuditEvents = async (projectId: string): Promise<AuditEvent[]> => {
+    const events = await reportApiService.getAuditEvents(projectId);
+    setAuditEvents((prev) => [
+      ...prev.filter((e) => e.projectId !== projectId),
+      ...events,
+    ]);
+    return events;
+  };
+
   return (
     <ProcurementContext.Provider
       value={{
         projects,
+        isLoading,
+        error,
+        refreshProjects,
         getProject,
         createProject,
         getRequirements,
@@ -282,6 +242,10 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
         addProposal,
         deleteProposal,
         updateProposalStatus,
+        loadProjectWorkspace,
+        auditEvents,
+        getAuditEvents,
+        loadAuditEvents,
       }}
     >
       {children}

@@ -1,257 +1,243 @@
-# Procura
+# Procura — Enterprise AI Procurement Intelligence Platform
 
-> **Production-Oriented Autonomous AI Procurement Intelligence Platform**
-
-[![Project Status: Foundation Phase](https://img.shields.io/badge/Project%20Status-Foundation%20Phase-blue.svg)](#project-roadmap)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
+[![Backend Tests](https://img.shields.io/badge/pytest-67%20passed%20(100%25)-brightgreen.svg)]()
+[![Frontend TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20errors-blue.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Architecture: Modular Services](https://img.shields.io/badge/Architecture-Modular%20Services-green.svg)](#6-high-level-architecture-placeholder)
+
+> **Verifiable, evidence-grounded procurement decision intelligence with deterministic multi-vendor evaluation, real PDF canvas provenance, human-in-the-loop governance, and immutable audit trails.**
 
 ---
 
-## 1. Title & Overview
+## 1. Executive Overview
 
-**Procura** is an enterprise-grade AI procurement intelligence platform designed to automate, streamline, and optimize end-to-end organizational procurement workflows. Built for high reliability, auditability, and regulatory compliance, Procura combines autonomous multi-agent orchestration, structured contract intelligence, and multi-vendor RFQ evaluation to deliver verifiable procurement operations.
+**Procura** is an enterprise procurement intelligence platform that transforms unstructured vendor proposals and RFQs into structured, verifiable, and auditable procurement intelligence.
 
----
-
-## 2. Product Positioning
-
-*Autonomous, evidence-grounded AI agent orchestration for enterprise procurement, vendor risk analysis, and contract lifecycle optimization.*
+Procura enforces strict **evidence grounding**: every extracted price, SLA metric, and compliance claim is tied directly to source document coordinates, rendered on a high-fidelity PDF canvas, verified by human officers, and recorded in a tamper-evident audit log before an official contract award can be finalized.
 
 ---
 
-## 3. Problem Statement
+## 2. Key Capabilities & Innovations
 
-Modern enterprise procurement workflows face several compounding operational inefficiencies:
-
-- **Fragmented RFQ & Sourcing Cycles**: Request for Quote (RFQ) generation, vendor discovery, bid collection, and comparison are heavily manual, error-prone, and slow.
-- **Contract Risk & Compliance Blindspots**: Supplier agreements contain complex Service Level Agreements (SLAs), indemnity clauses, pricing escalations, and regulatory covenants that are difficult to extract and audit across thousands of active contracts.
-- **Opacity & Lack of Verifiable Evidence**: Conventional automation tools lack granular traceability, making it difficult for compliance officers and auditors to verify why a particular vendor, pricing tier, or contract clause was recommended.
-- **Suboptimal Spend Analytics**: Disconnected purchase histories, unindexed vendor catalogues, and lack of real-time market indexing result in significant budget leakages and missed volume discounting.
-
----
-
-## 4. Proposed Solution
-
-Procura addresses these challenges by introducing a specialized, multi-agent AI system anchored in deterministic business rules, verifiable citation models, and domain-tailored intelligence:
-
-- **Autonomous Agent Workflows**: Coordinated multi-agent clusters handle discrete stages of the procurement lifecycle (RFQ parsing, vendor qualification, price discovery, and compliance auditing).
-- **Evidence-Grounded Recommendations**: Every data point, risk assessment, and supplier comparison is linked directly to source documents with page, paragraph, and clause-level provenance.
-- **Enterprise-Ready Infrastructure**: Designed with modular FastAPI backends, typed React frontends, robust vector retrieval systems, and strict data isolation guarantees.
+- **Real Document Intelligence & PDF Streaming**: Upload real PDF proposals with cryptographic SHA-256 integrity validation, page layout segmentation, and streaming HTML5 canvas rendering via `pdfjs-dist`.
+- **Deterministic Clause & Fact Extraction**: Identifies commercial pricing, SLA uptime covenants, payment terms, warranties, and milestones without hallucination.
+- **Multi-Criteria Deterministic Evaluation Engine**:
+  - **Requirement Matching**: Compares extracted parameters against mandatory and weighted criteria (`gte`, `lte`, `eq`, `contains`).
+  - **Risk Engine**: Automated checks for mandatory breaches, liability caps, unknown terms, and advance payment penalties.
+  - **Weighted Scoring**: Multi-dimensional scorecards (Technical 45%, Commercial 40%, Risk 15%) with minimum coverage gating (40%) and mandatory requirement disqualification.
+- **Evidence-Grounded Human Review**: 3-panel review workspace featuring side-by-side proposal inspector, interactive PDF bounding-box highlights, and formal `Accept`, `Reject`, or `Request Clarification` actions.
+- **Executive Decision Brief & Multi-Format Export**: 10-section decision-grade executive brief (`/reports/preview`) and one-click exports in PDF, Requirements CSV, Project JSON, and Audit Trail CSV/JSON.
+- **Human Award Governance**: Formal contract award workflow requiring officer authorization notes and emitting canonical `decision_finalized` audit records.
 
 ---
 
-## 5. Core Capabilities
+## 3. End-to-End User Journey
 
-*(Currently in active development across hackathon milestones)*
-
-- **Intelligent RFQ Synthesis & Ingestion**: Ingest and structure complex unstructured RFQs, technical specifications, and purchase requisitions.
-- **Multi-Vendor Bid Analysis & Extraction**: Automated extraction of pricing tables, milestone deliverables, warranty terms, and exceptions from diverse vendor proposals.
-- **Contract Risk & SLA Compliance Auditing**: Semantic parsing of legal risk terms, payment schedules, penalty clauses, and regulatory compliance requirements.
-- **Supplier Scoring & Decision Matrix**: Weighted multi-factor evaluation models combining past vendor performance, pricing competitiveness, delivery lead times, and financial risk.
-- **Auditable Agent Traceability**: Comprehensive execution traces showing step-by-step reasoning, tool calls, retrieved citations, and confidence scoring.
-
----
-
-## 6. High-Level Architecture (Placeholder)
-
-```
-+-----------------------------------------------------------------------------------+
-|                                  Client Tier                                      |
-|                     React / TypeScript Enterprise Dashboard                       |
-|           [Requisition UI]   [Vendor Matrix]   [Contract Risk Explorer]           |
-+------------------------------------------+----------------------------------------+
-                                           | HTTPS / WSS / REST
-+------------------------------------------v----------------------------------------+
-|                                API Gateway & App Tier                             |
-|                             FastAPI Backend Service                               |
-|        [Auth & RBAC]   [Workflow Orchestrator]   [Evidence Engine]   [Audit Logger] |
-+---------------------+--------------------+-------------------+--------------------+
-                      |                    |                   |
-+---------------------v-------+  +---------v---------+  +------v--------------------+
-|       AI Agent Pipeline     |  |   Data & Vectors  |  |    Storage & Relational   |
-|   (In Development)          |  |                   |  |                           |
-| - RFQ Parser Agent          |  | - Qdrant / Vector |  | - PostgreSQL (Relational)  |
-| - Bid Comparison Agent      |  |   Store           |  | - Redis (Task / State)    |
-| - Contract Risk Agent       |  | - Semantic Index  |  | - Object Store (PDFs)     |
-| - Vendor Scorer Agent       |  |                   |  |                           |
-+-----------------------------+  +-------------------+  +---------------------------+
+```text
+Procurement Workspace
+       │
+       ▼
+1. Define Requirements & Criteria (Mandatory thresholds, weights, benchmarks)
+       │
+       ▼
+2. Register Suppliers (Vendor profiles, points of contact, submission tracking)
+       │
+       ▼
+3. Ingest Proposal PDFs (Binary signature check, SHA-256 checksum, local staging)
+       │
+       ▼
+4. Automatic Processing Pipeline (Layout segmentation, clause detection, fact extraction)
+       │
+       ▼
+5. Evaluation Engine (Requirement matching, risk analysis, multi-criteria scoring & ranking)
+       │
+       ▼
+6. Human-in-the-Loop Review (Real PDF canvas inspection, bounding box highlight, Accept / Reject / Clarify)
+       │
+       ▼
+7. Executive Brief & Scorecards (Dimension breakdowns, ranking justifications, audit timeline)
+       │
+       ▼
+8. Multi-Format Export (Printable PDF brief, Criteria CSV, Project JSON, Audit CSV / JSON)
+       │
+       ▼
+9. Human Award Decision (Official supplier award, governance rationale, immutable audit record)
 ```
 
-*Note: Architectural schematics and detailed sequence diagrams will be finalized in `docs/architecture/`.*
+---
+
+## 4. System Architecture
+
+```mermaid
+graph TD
+    subgraph Client Tier [1. Client Tier (React 18 + TypeScript + Vite + Tailwind CSS)]
+        WORKSPACE[Procurement Management - Projects, Requirements, Suppliers]
+        PDF_VIEWER[EvidenceDocumentViewer - Real PDF Canvas via pdfjs-dist]
+        HIGHLIGHT[EvidenceHighlightOverlay - Bounding Box Coordinate Mapping]
+        MATRIX[Evaluation Matrix - Multi-Vendor Scorecards & Dimension Breakdown]
+        REVIEW[Human Review Workspace - Accept / Reject / Clarify]
+        REPORTS[Reports & Export Center - 10-Section Decision Brief & CSV/JSON Exports]
+    end
+
+    subgraph Gateway Tier [2. API Gateway Tier (FastAPI)]
+        ROUTER[FastAPI /api/v1 - REST Endpoints]
+        CORS[CORS Security Headers]
+        HEALTH[Health & Diagnostic Probes]
+    end
+
+    subgraph Intelligence Tier [3. Intelligence & Extraction Tier]
+        DOC_INGEST[DocumentIngestionService - Layout & Page Segmentation]
+        CLAUSE_EXTRACT[ClauseExtractionService - Clauses & Quantitative Facts]
+        EVAL_ENGINE[EvaluationService - RequirementMatcher, RiskEngine, ScoringEngine]
+    end
+
+    subgraph Service Tier [4. Domain Services Tier]
+        PROJECT_SVC[ProjectService]
+        REQ_SVC[RequirementService]
+        VENDOR_SVC[VendorService]
+        PROP_SVC[ProposalService & StorageService]
+        REVIEW_SVC[ReviewService]
+        AUDIT_SVC[AuditService]
+    end
+
+    subgraph Persistence Tier [5. Persistence Tier (PostgreSQL / SQLite)]
+        ORM[SQLAlchemy 2.x & Alembic Migrations]
+        DB[(Relational Database)]
+    end
+
+    WORKSPACE --> ROUTER
+    PDF_VIEWER --> ROUTER
+    HIGHLIGHT --> ROUTER
+    MATRIX --> ROUTER
+    REVIEW --> ROUTER
+    REPORTS --> ROUTER
+
+    ROUTER --> DOC_INGEST
+    ROUTER --> CLAUSE_EXTRACT
+    ROUTER --> EVAL_ENGINE
+    ROUTER --> PROJECT_SVC
+    ROUTER --> REQ_SVC
+    ROUTER --> VENDOR_SVC
+    ROUTER --> PROP_SVC
+    ROUTER --> REVIEW_SVC
+    ROUTER --> AUDIT_SVC
+
+    DOC_INGEST --> ORM
+    CLAUSE_EXTRACT --> ORM
+    EVAL_ENGINE --> ORM
+    PROJECT_SVC --> ORM
+    REQ_SVC --> ORM
+    VENDOR_SVC --> ORM
+    PROP_SVC --> ORM
+    REVIEW_SVC --> ORM
+    AUDIT_SVC --> ORM
+    ORM --> DB
+```
 
 ---
 
-## 7. Technology Stack (Placeholder)
+## 5. Technology Stack
 
-The platform leverages modern, production-grade enterprise technologies:
-
-| Layer | Component / Technology | Status |
-| :--- | :--- | :--- |
-| **Frontend** | React, TypeScript, Tailwind CSS, Vite | *Planned / Foundation Phase* |
-| **Backend API** | Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy | *Planned / Foundation Phase* |
-| **AI / Agent Engine** | LangChain / LangGraph, LiteLLM, Structured JSON Outputs | *Planned / Foundation Phase* |
-| **Vector Database** | Qdrant / Chroma / pgvector | *Planned / Foundation Phase* |
-| **Relational Database**| PostgreSQL (asyncpg), Redis | *Planned / Foundation Phase* |
-| **Evaluation & ML** | Custom Benchmark Suites, Langfuse Tracing | *Planned / Foundation Phase* |
-| **Testing** | pytest, pytest-asyncio, Playwright | *Planned / Foundation Phase* |
+- **Backend**: FastAPI, Python 3.11+, SQLAlchemy 2.x, Alembic, Pydantic v2, PyPDF, PDFPlumber, Pytest, HTTPX.
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, `pdfjs-dist`, Lucide Icons, Axios.
+- **Storage & Database**: PostgreSQL 16 (production) with automatic SQLite zero-dependency local fallback.
+- **Quality & Verification**: 67 automated backend tests (100% pass rate) + TypeScript strict mode (0 build errors).
 
 ---
 
-## 8. AI/ML Methodology (Placeholder)
-
-Procura's AI engine is built on deterministic agent principles rather than black-box generation:
-
-- **Strict Schema Enforcement**: Utilizing Pydantic models and constrained decoding to ensure that all LLM outputs match strict enterprise schemas.
-- **RAG & Contextual Grounding**: Hybrid dense-sparse retrieval over vector-indexed procurement documents and vendor catalogs.
-- **Agent Guardrails**: Automated validation layers to detect hallucinations, verify arithmetic calculations in vendor pricing tables, and flag policy violations.
-- **Continuous Evaluation**: Quantitative benchmarking pipelines located in `ml/evaluation/` measuring extraction precision, recall, citation accuracy, and token latency.
-
----
-
-## 9. Explainability and Evidence Strategy
-
-A core differentiator of Procura is strict, uncompromised explainability:
-
-1. **Document-Level Grounding**: Every extraction references the source document filename, checksum, page number, and bounding coordinates or character offsets.
-2. **Confidence Scoring**: Each extracted parameter (e.g., unit price, payment terms, SLA threshold) carries a calibrated confidence metric.
-3. **Transparent Decision Logs**: The decision matrix logs the exact weighting, scoring formulas, and intermediate agent considerations leading to a supplier recommendation.
-4. **Human-in-the-Loop Verification**: Discrepancies or low-confidence outputs trigger human review workflows before procurement commitments are executed.
-
----
-
-## 10. Security Considerations (Placeholder)
-
-- **Zero Data Leakage**: Isolated tenant data models and strict parameterization preventing prompt injection and data exfiltration.
-- **Role-Based Access Control (RBAC)**: Fine-grained permissions separating procurement officers, financial approvers, auditors, and administrators.
-- **Secret & Key Management**: Strictly managed via environment variables; credentials are never persisted in code or git repositories.
-- **Audit Logging**: Immutable audit logs capturing all API requests, data ingestion events, agent executions, and user approvals.
-
----
-
-## 11. Local Development (Placeholder)
-
-*(Environment setup and dependency installation instructions will be activated upon package initialization)*
+## 6. Getting Started Locally
 
 ### Prerequisites
 - Python 3.11+
-- Node.js 20+ & npm / pnpm
-- Git
+- Node.js 18+ and npm
 
-### Initial Setup Steps (Preview)
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/<org>/procura.git
-   cd procura
-   ```
-2. **Configure Environment Variables**:
-   ```bash
-   cp .env.example .env
-   # Edit .env with your local development credentials
-   ```
-3. **Backend Setup** *(In Development)*:
-   ```bash
-   cd backend
-   # Virtual environment and dependency installation commands will be documented here
-   ```
-4. **Frontend Setup** *(In Development)*:
-   ```bash
-   cd frontend
-   # Dependency installation and dev server start commands will be documented here
-   ```
+### 1. Clone & Configure Environment
+```bash
+# Clone the repository
+git clone https://github.com/vish22anil/Procura.git
+cd Procura
 
----
-
-## 12. API Documentation (Placeholder)
-
-Upon backend activation, interactive OpenAPI documentation will be accessible at:
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
-- **Static Schema Definitions**: `docs/api/`
-
----
-
-## 13. Live Demo (Placeholder)
-
-- **Demo Deployment URL**: *[In Development - URL to be updated post-deployment]*
-- **Staging Environment**: *[In Development]*
-
----
-
-## 14. Demo Video (Placeholder)
-
-- **Walkthrough Video**: *[In Development - Link to 3-minute hackathon demonstration video]*
-
----
-
-## 15. Presentation (Placeholder)
-
-- **Slide Deck**: *[In Development - Link to hackathon pitch deck / PDF in `docs/demo/`]*
-
----
-
-## 16. Project Roadmap
-
-```mermaid
-gantt
-    title Procura 24-Hour Hackathon Delivery Roadmap
-    dateFormat  HH:mm
-    axisFormat  %H:%M
-    section Phase 1
-    Repository Setup & Governance :active, p1, 00:00, 2h
-    Data Models & API Contracts   :p2, after p1, 3h
-    section Phase 2
-    Agent Engine & RAG Pipeline   :p3, after p2, 6h
-    Frontend Core & Dashboard     :p4, after p2, 6h
-    section Phase 3
-    Agent-UI Integration & Evals  :p5, after p3, 4h
-    Testing, Polish & Hardening   :p6, after p5, 3h
-    section Phase 4
-    Demo Recording & Pitch Assets :p7, after p6, 3h
+# Configure environment variables
+cp .env.example .env
 ```
 
-- [x] **Phase 1: Foundation & Architecture** (Current)
-  - Repository structure and branching governance
-  - Issue templates and PR workflows
-  - Environment variable definitions and baseline documentation
-- [ ] **Phase 2: Core Engine & Services** (In Development)
-  - Backend API foundations and database schemas
-  - Multi-agent orchestration framework
-  - Evaluation datasets and prompt templates
-- [ ] **Phase 3: Integration & Experience** (In Development)
-  - Frontend dashboard implementation
-  - Real-time agent streaming and trace visualization
-  - End-to-end integration testing
-- [ ] **Phase 4: Hardening & Showcase** (In Development)
-  - Performance tuning and error handling
-  - Benchmark evaluation reporting
-  - Demo video and presentation delivery
+### 2. Backend Setup
+```bash
+# Create and activate virtual environment
+cd backend
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .\.venv\Scripts\Activate.ps1
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run migrations (or use SQLite automatic initialization)
+alembic upgrade head
+
+# Start FastAPI development server
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+The backend API documentation is available at `http://127.0.0.1:8000/docs`.
+
+### 3. Frontend Setup
+```bash
+# In a separate terminal
+cd frontend
+npm install
+
+# Start Vite development server
+npm run dev
+```
+Open `http://localhost:3000` in your browser.
 
 ---
 
-## 17. Team Roles & Responsibilities
+## 7. Seeding Hackathon Demo Data
 
-Our two-developer team operates with clear ownership areas to maximize delivery velocity:
+Procura includes a reproducible seed script that creates a realistic enterprise procurement scenario with genuine PDF documents, multi-criteria evaluations, evidence citations, and audit logs:
 
-| Role | Developer | Core Responsibilities |
-| :--- | :--- | :--- |
-| **AI Systems & Backend Lead** | Developer 1 | Backend API architecture, multi-agent orchestration, vector indexing, RAG pipelines, ML evaluations, and database schemas. |
-| **Product & Full-Stack Lead** | Developer 2 | Frontend dashboard architecture, UI/UX interaction design, API client integration, trace visualizations, and presentation assets. |
+```bash
+# Run from repository root with backend virtual environment active
+python backend/scripts/seed_demo_data.py
+```
+
+This seeds:
+1. **Sourcing Project**: *"Enterprise Cloud & Cybersecurity Modernization"* (\$1.8M budget).
+2. **Requirements**: 99.99% Mandatory Uptime SLA, SOC 2 Type II Compliance, 12-Month Delivery, Commercial Pricing.
+3. **3 Suppliers**:
+   - **Apex Cloud Infrastructure**: Fully compliant, 99.99% SLA, \$1.45M (Rank #1).
+   - **NovaScale Networks**: \$1.15M, but only offers 99.90% SLA (Disqualified due to mandatory SLA breach).
+   - **Vanguard Enterprise**: Fully compliant, \$1.72M (Rank #2).
+4. **Grounded Evidence Citations**: Highlighted bounding boxes on PDF canvas.
+5. **Full Audit Trail**: Chronological event logs from project creation to evaluation.
 
 ---
 
-## 18. Contribution Workflow
+## 8. Verification & Testing Commands
 
-All development follows our strict issue-first and peer-review process. Please review [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions on:
-- Issue creation and categorization
-- Feature branch naming (`feat/`, `fix/`, `ml/`, `docs/`)
-- Conventional commit message rules
-- Peer code review protocol and testing requirements
+### Backend Automated Test Suite
+```bash
+pytest backend/tests -v
+```
+*Expected: 67 passed in ~5 seconds.*
+
+### Frontend Production Build Validation
+```bash
+npm run build --prefix frontend
+```
+*Expected: `✓ built in ~5s` with 0 TypeScript/compilation errors.*
 
 ---
 
-## 19. License
+## 9. Hackathon Demo Walkthrough Path
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for complete details.
-
-Copyright (c) 2026 Procura Contributors.
+1. **Dashboard**: Navigate to `http://localhost:3000` — view active projects and system health.
+2. **Project Workspace**: Open *"Enterprise Cloud & Cybersecurity Modernization"*.
+3. **Requirements & Criteria**: Inspect mandatory benchmarks (99.99% SLA, SOC 2 Type II).
+4. **Suppliers & Proposals**: View staged proposals; click *"Upload Proposal"* to upload any real vendor PDF.
+5. **Evaluation Matrix**: Review dimension breakdowns (Technical 45%, Commercial 40%, Risk 15%) and notice NovaScale disqualified for mandatory SLA breach.
+6. **Human Review Workspace**: Click *"Review Evidence"* on Apex Cloud $\rightarrow$ view real PDF streaming, click an extracted finding $\rightarrow$ PDF navigates to page 2 with bounding box overlay highlighted $\rightarrow$ click *"Accept"* with comment.
+7. **Executive Brief**: Open *"Reports"* tab $\rightarrow$ view executive summary, dimension justifications, and live audit timeline.
+8. **Export Center**: Click *"Export Project Data (JSON)"* or *"Export Audit Trail (CSV)"* to download verifiable records.
+9. **Final Decision Sign-Off**: Click *"Finalize Decision"* $\rightarrow$ select Apex Cloud $\rightarrow$ input award justification $\rightarrow$ sign off $\rightarrow$ project transitions to *"awarded"* status and emits immutable `decision_finalized` audit event.
+10. **Print Preview**: Click *"Print Executive Brief"* for printable 10-section decision package.

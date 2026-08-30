@@ -18,7 +18,7 @@ interface ProposalUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   vendors: Vendor[];
-  onUploadSuccess: (vendorId: string, vendorName: string, file: File, notes?: string) => void;
+  onUploadSuccess: (vendorId: string, vendorName: string, file: File, notes?: string) => Promise<void>;
   onNavigateToVendors?: () => void;
 }
 
@@ -35,14 +35,12 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [notes, setNotes] = useState('');
   const [uploadState, setUploadState] = useState<UploadUiState>('idle');
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const resetForm = () => {
     setSelectedFile(null);
     setNotes('');
     setUploadState('idle');
-    setUploadProgress(0);
     setErrorMessage(null);
   };
 
@@ -60,7 +58,7 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!selectedVendorId) {
@@ -75,26 +73,17 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
 
     setErrorMessage(null);
     setUploadState('uploading');
-    setUploadProgress(15);
 
-    // Simulate realistic multi-stage upload progress
-    const timer1 = setTimeout(() => setUploadProgress(45), 250);
-    const timer2 = setTimeout(() => setUploadProgress(85), 550);
-    const timer3 = setTimeout(() => {
-      setUploadProgress(100);
-      setUploadState('uploaded');
-
+    try {
       const vendor = vendors.find((v) => v.id === selectedVendorId);
       const vendorName = vendor ? vendor.name : 'Unknown Vendor';
 
-      onUploadSuccess(selectedVendorId, vendorName, selectedFile, notes.trim() || undefined);
-    }, 900);
-
-    return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
-    };
+      await onUploadSuccess(selectedVendorId, vendorName, selectedFile, notes.trim() || undefined);
+      setUploadState('uploaded');
+    } catch (err: any) {
+      setUploadState('failed');
+      setErrorMessage(err?.message || 'Failed to upload proposal. Please ensure the file is a valid PDF under 25 MB.');
+    }
   };
 
   return (
@@ -146,16 +135,16 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
           </div>
 
           <div>
-            <h4 className="text-base font-bold text-slate-900">Proposal Uploaded</h4>
+            <h4 className="text-base font-bold text-slate-900">Proposal Staged in Database</h4>
             <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              The proposal document has been securely staged in your workspace.
+              The proposal binary has been persisted, hashed with SHA-256, and recorded in the audit trail.
             </p>
           </div>
 
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 max-w-md mx-auto text-left flex items-start space-x-2.5">
             <Info className="h-4 w-4 text-emerald-700 flex-shrink-0 mt-0.5" />
             <p>
-              <strong>Processing Notice:</strong> Automated OCR extraction, pricing breakdown, and risk analysis will begin when the Procura intelligence service is connected.
+              <strong>Processing Status:</strong> Staged as <code>uploaded</code>. Document parsing and AI fact extraction will occur in the upcoming intelligence pipeline.
             </p>
           </div>
 
@@ -230,15 +219,8 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
               <div className="flex items-center justify-between text-xs font-semibold text-emerald-950">
                 <span className="flex items-center">
                   <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin text-emerald-700" />
-                  Uploading & Staging Document...
+                  Uploading & Computing Cryptographic Checksum...
                 </span>
-                <span className="font-mono">{uploadProgress}%</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-200/80">
-                <div
-                  className="h-full bg-emerald-700 transition-all duration-300 rounded-full"
-                  style={{ width: `${uploadProgress}%` }}
-                />
               </div>
             </div>
           )}

@@ -26,7 +26,7 @@ export const ProposalsPage: React.FC = () => {
   const proposals = projectId ? getProposals(projectId) : [];
   const vendors = projectId ? getVendors(projectId) : [];
 
-  const handleUploadSuccess = (
+  const handleUploadSuccess = async (
     vendorId: string,
     vendorName: string,
     file: File,
@@ -34,7 +34,7 @@ export const ProposalsPage: React.FC = () => {
   ) => {
     if (!projectId) return;
 
-    addProposal({
+    await addProposal({
       projectId,
       vendorId,
       vendorName,
@@ -46,9 +46,9 @@ export const ProposalsPage: React.FC = () => {
     });
   };
 
-  const handleDelete = (e: React.MouseEvent, proposalId: string) => {
+  const handleDelete = async (e: React.MouseEvent, proposalId: string) => {
     e.stopPropagation();
-    deleteProposal(proposalId);
+    await deleteProposal(proposalId);
     setDeleteConfirmId(null);
   };
 

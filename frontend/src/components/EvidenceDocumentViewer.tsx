@@ -1,30 +1,152 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import * as pdfjsLib from 'pdfjs-dist';
 import {
   ZoomIn,
   ZoomOut,
-  Search,
   ChevronLeft,
   ChevronRight,
   FileText,
   Scan,
+  RotateCw,
+  AlertTriangle,
+  Layers,
 } from 'lucide-react';
 import { Proposal, EvidenceReference } from '../types';
 import { EvidenceHighlightOverlay } from './EvidenceHighlightOverlay';
 
+// Configure pdfjs worker to reliable CDN version matching installed pdfjs-dist
+pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
+
 interface EvidenceDocumentViewerProps {
   proposal: Proposal;
+  currentPage: number;
+  onPageChange: (page: number) => void;
   activeEvidence?: EvidenceReference | null;
 }
 
 export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
   proposal,
+  currentPage,
+  onPageChange,
   activeEvidence,
 }) => {
-  const [zoomLevel, setZoomLevel] = useState<number>(100);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 20, 200));
-  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 20, 60));
-  const handleResetZoom = () => setZoomLevel(100);
+  const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
+  const [totalPages, setTotalPages] = useState<number>(0);
+  const [scale, setScale] = useState<number>(1.2);
+  const [isLoadingPdf, setIsLoadingPdf] = useState<boolean>(true);
+  const [isRenderingPage, setIsRenderingPage] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pageDimensions, setPageDimensions] = useState<{ width: number; height: number }>({
+    width: 612,
+    height: 792,
+  });
+
+  const renderTaskRef = useRef<any>(null);
+
+  // 1. Load PDF Document from Backend API
+  const loadPdf = useCallback(async () => {
+    try {
+      setIsLoadingPdf(true);
+      setError(null);
+
+      const documentUrl = `/api/v1/proposals/${proposal.id}/document`;
+      const loadingTask = pdfjsLib.getDocument({
+        url: documentUrl,
+        withCredentials: false,
+      });
+
+      const doc = await loadingTask.promise;
+      setPdfDoc(doc);
+      setTotalPages(doc.numPages);
+    } catch (err: any) {
+      console.warn('[PDF Viewer Error]', err);
+      setError(err.message || 'Failed to load PDF document from server.');
+    } finally {
+      setIsLoadingPdf(false);
+    }
+  }, [proposal.id]);
+
+  useEffect(() => {
+    loadPdf();
+  }, [loadPdf]);
+
+  // 2. Render Current Page onto HTML5 Canvas
+  const renderCurrentPage = useCallback(async () => {
+    if (!pdfDoc || !canvasRef.current) return;
+
+    try {
+      setIsRenderingPage(true);
+
+      // Cancel any ongoing render task
+      if (renderTaskRef.current) {
+        renderTaskRef.current.cancel();
+      }
+
+      const validPageNumber = Math.max(1, Math.min(currentPage, totalPages || 1));
+      const page = await pdfDoc.getPage(validPageNumber);
+
+      const viewport = page.getViewport({ scale });
+      const canvas = canvasRef.current;
+      const context = canvas.getContext('2d');
+
+      if (!context) return;
+
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+      setPageDimensions({ width: viewport.width, height: viewport.height });
+
+      const renderContext = {
+        canvasContext: context,
+        viewport: viewport,
+      };
+
+      const renderTask = page.render(renderContext);
+      renderTaskRef.current = renderTask;
+
+      await renderTask.promise;
+    } catch (err: any) {
+      if (err.name !== 'RenderingCancelledException') {
+        console.warn('[Page Render Notice]', err);
+      }
+    } finally {
+      setIsRenderingPage(false);
+    }
+  }, [pdfDoc, currentPage, scale, totalPages]);
+
+  useEffect(() => {
+    renderCurrentPage();
+  }, [renderCurrentPage]);
+
+  // Auto-jump to evidence page when evidence is selected
+  useEffect(() => {
+    if (activeEvidence?.pageNumber && activeEvidence.pageNumber !== currentPage) {
+      onPageChange(activeEvidence.pageNumber);
+    }
+  }, [activeEvidence, currentPage, onPageChange]);
+
+  // Controls
+  const handlePrevPage = () => {
+    if (currentPage > 1) onPageChange(currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) onPageChange(currentPage + 1);
+  };
+
+  const handleZoomIn = () => setScale((prev) => Math.min(prev + 0.2, 2.5));
+  const handleZoomOut = () => setScale((prev) => Math.max(prev - 0.2, 0.6));
+  const handleResetZoom = () => setScale(1.2);
+
+  const handleFitToWidth = () => {
+    if (containerRef.current && pageDimensions.width > 0) {
+      const containerWidth = containerRef.current.clientWidth - 48; // padding
+      const newScale = Math.max(0.6, Math.min(2.0, (containerWidth / (pageDimensions.width / scale))));
+      setScale(Number(newScale.toFixed(2)));
+    }
+  };
 
   return (
     <div className="flex flex-col h-full rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
@@ -42,18 +164,24 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
         {/* Controls */}
         <div className="flex items-center space-x-2">
           {/* Page Nav */}
-          <div className="flex items-center space-x-1 text-slate-500 font-mono text-[11px]">
+          <div className="flex items-center space-x-1 text-slate-700 font-mono text-[11px]">
             <button
-              disabled
-              className="p-1 rounded hover:bg-slate-200 disabled:opacity-40 cursor-not-allowed"
+              onClick={handlePrevPage}
+              disabled={currentPage <= 1 || isLoadingPdf}
+              className="p-1 rounded hover:bg-slate-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
               title="Previous Page"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
-            <span className="px-1">Page 1 of --</span>
+
+            <span className="px-1 font-semibold">
+              Page {totalPages > 0 ? currentPage : 0} of {totalPages}
+            </span>
+
             <button
-              disabled
-              className="p-1 rounded hover:bg-slate-200 disabled:opacity-40 cursor-not-allowed"
+              onClick={handleNextPage}
+              disabled={currentPage >= totalPages || isLoadingPdf}
+              className="p-1 rounded hover:bg-slate-200 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
               title="Next Page"
             >
               <ChevronRight className="h-3.5 w-3.5" />
@@ -66,21 +194,21 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
           <div className="flex items-center space-x-1">
             <button
               onClick={handleZoomOut}
-              className="p-1 rounded hover:bg-slate-200 text-slate-600 transition-colors"
+              className="p-1 rounded hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
               title="Zoom Out"
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={handleResetZoom}
-              className="px-1.5 py-0.5 text-[10px] font-mono text-slate-600 rounded hover:bg-slate-200"
+              className="px-1.5 py-0.5 text-[10px] font-mono text-slate-600 rounded hover:bg-slate-200 cursor-pointer"
               title="Reset Zoom"
             >
-              {zoomLevel}%
+              {Math.round(scale * 100)}%
             </button>
             <button
               onClick={handleZoomIn}
-              className="p-1 rounded hover:bg-slate-200 text-slate-600 transition-colors"
+              className="p-1 rounded hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
               title="Zoom In"
             >
               <ZoomIn className="h-3.5 w-3.5" />
@@ -89,42 +217,75 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
 
           <div className="h-4 w-px bg-slate-200 hidden sm:block" />
 
-          {/* Search & Tool Buttons */}
-          <div className="flex items-center space-x-1">
-            <button
-              disabled
-              className="p-1 rounded hover:bg-slate-200 text-slate-400 disabled:opacity-40 cursor-not-allowed"
-              title="Search Text in Proposal"
-            >
-              <Search className="h-3.5 w-3.5" />
-            </button>
-            <button
-              disabled
-              className="p-1 rounded hover:bg-slate-200 text-slate-400 disabled:opacity-40 cursor-not-allowed"
-              title="Fit to Width"
-            >
-              <Scan className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          {/* Fit to Width */}
+          <button
+            onClick={handleFitToWidth}
+            className="p-1 rounded hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+            title="Fit to Width"
+          >
+            <Scan className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 
       {/* Document View Canvas Surface */}
-      <div className="flex-1 bg-slate-100/80 p-6 overflow-auto relative flex items-center justify-center min-h-[420px]">
-        {/* Virtual Page Canvas */}
-        <div
-          className="relative bg-white border border-slate-200 rounded-lg shadow-md transition-all duration-200 w-full max-w-2xl h-[560px] flex items-center justify-center p-8 text-center"
-          style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-        >
-          {/* Active Evidence Highlight Overlay */}
-          <EvidenceHighlightOverlay evidence={activeEvidence} />
-        </div>
+      <div
+        ref={containerRef}
+        className="flex-1 bg-slate-100/80 p-6 overflow-auto relative flex items-start justify-center min-h-[440px]"
+      >
+        {isLoadingPdf ? (
+          <div className="flex flex-col items-center justify-center h-64 space-y-2 text-slate-500">
+            <RotateCw className="h-6 w-6 animate-spin text-emerald-800" />
+            <span className="text-xs font-semibold">Streaming PDF Document...</span>
+          </div>
+        ) : error ? (
+          <div className="rounded-xl border border-rose-200 bg-white p-8 text-center max-w-sm space-y-3 shadow-xs my-auto">
+            <AlertTriangle className="h-8 w-8 text-rose-500 mx-auto" />
+            <h4 className="text-sm font-bold text-slate-800">Document Unavailable</h4>
+            <p className="text-xs text-slate-500 leading-relaxed">{error}</p>
+            <button
+              onClick={loadPdf}
+              className="inline-flex items-center space-x-1 text-xs font-semibold text-emerald-800 underline hover:text-emerald-950 cursor-pointer"
+            >
+              <RotateCw className="h-3.5 w-3.5 mr-1" />
+              Retry Loading PDF
+            </button>
+          </div>
+        ) : (
+          <div
+            className="relative bg-white border border-slate-300 rounded-lg shadow-lg transition-all"
+            style={{ width: pageDimensions.width, height: pageDimensions.height }}
+          >
+            {/* Real PDF Canvas */}
+            <canvas ref={canvasRef} className="block rounded-lg" />
+
+            {/* Active Evidence Bounding Box Overlay */}
+            {activeEvidence && activeEvidence.pageNumber === currentPage && (
+              <EvidenceHighlightOverlay
+                evidence={activeEvidence}
+                canvasWidth={pageDimensions.width}
+                canvasHeight={pageDimensions.height}
+              />
+            )}
+
+            {isRenderingPage && (
+              <div className="absolute inset-0 bg-white/40 flex items-center justify-center rounded-lg">
+                <RotateCw className="h-5 w-5 animate-spin text-emerald-800" />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Viewer Footer Bar */}
       <div className="border-t border-slate-200 bg-slate-50/80 px-4 py-2 text-[10px] text-slate-500 flex items-center justify-between font-mono">
-        <span>Coordinate Resolution: 72 DPI Vector Canvas</span>
-        <span className="text-slate-400">Bounding Box Grounding Active</span>
+        <div className="flex items-center space-x-2">
+          <Layers className="h-3.5 w-3.5 text-emerald-700" />
+          <span>Active Viewport: Page {currentPage} of {totalPages}</span>
+        </div>
+        <span className="text-slate-400">
+          {activeEvidence?.boundingBox ? 'Bounding Box Cited' : 'Grounding Canvas Ready'}
+        </span>
       </div>
     </div>
   );

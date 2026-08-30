@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   useParams,
   useLocation,
@@ -35,7 +35,20 @@ interface TabItem {
 export const ProjectWorkspacePage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const location = useLocation();
-  const { getProject, getRequirements, getVendors, getProposals } = useProcurement();
+  const {
+    getProject,
+    getRequirements,
+    getVendors,
+    getProposals,
+    loadProjectWorkspace,
+  } = useProcurement();
+
+  // Load project child data from database when workspace opens
+  useEffect(() => {
+    if (projectId) {
+      loadProjectWorkspace(projectId);
+    }
+  }, [projectId, loadProjectWorkspace]);
 
   const project = projectId ? getProject(projectId) : undefined;
   const requirements = projectId ? getRequirements(projectId) : [];
@@ -48,7 +61,7 @@ export const ProjectWorkspacePage: React.FC = () => {
         <FolderKanban className="mx-auto h-12 w-12 text-slate-400 mb-3" />
         <h3 className="text-base font-bold text-slate-900">Project Not Found</h3>
         <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto">
-          The requested procurement project ID does not exist in local session storage.
+          The requested procurement project ID does not exist or has not been loaded from the database.
         </p>
         <div className="mt-6">
           <Link

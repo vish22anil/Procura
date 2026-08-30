@@ -12,7 +12,10 @@ import { ProposalReviewPage } from './pages/ProposalReviewPage';
 import { EvaluationPage } from './pages/EvaluationPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { ReportPreviewPage } from './pages/ReportPreviewPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { GlobalVendorsPage } from './pages/GlobalVendorsPage';
+import { GlobalProposalsPage } from './pages/GlobalProposalsPage';
+import { GlobalAnalyticsPage } from './pages/GlobalAnalyticsPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { ProcurementProvider } from './context/ProcurementContext';
 
 export function App() {
@@ -41,7 +44,7 @@ export function App() {
               element={<ProposalReviewPage />}
             />
 
-            {/* 5. Report Print Preview View */}
+            {/* 5. Executive Report Print Preview */}
             <Route
               path="/procurement/:projectId/reports/preview"
               element={<ReportPreviewPage />}
@@ -61,47 +64,11 @@ export function App() {
               <Route path="reports" element={<ReportsPage />} />
             </Route>
 
-            {/* 7. Secondary Navigation Routes */}
-            <Route
-              path="/vendors"
-              element={
-                <PlaceholderPage
-                  title="Global Vendor Directory"
-                  description="Enterprise supplier directory and historical performance baselines."
-                  phase="Phase 3: Intelligence & Ingestion"
-                />
-              }
-            />
-            <Route
-              path="/proposals"
-              element={
-                <PlaceholderPage
-                  title="Global Proposal Repository"
-                  description="Cross-project proposal archive, search index, and OCR staging."
-                  phase="Phase 3: Intelligence & Ingestion"
-                />
-              }
-            />
-            <Route
-              path="/analytics"
-              element={
-                <PlaceholderPage
-                  title="Spend & Benchmark Analytics"
-                  description="Historical pricing variations, category spend aggregation, and market cost curves."
-                  phase="Phase 3: Intelligence & Ingestion"
-                />
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <PlaceholderPage
-                  title="Platform Governance & Settings"
-                  description="Manage API endpoints, role-based access, and scoring weight matrices."
-                  phase="Phase 2 (In Progress)"
-                />
-              }
-            />
+            {/* 7. Platform Global Management Routes */}
+            <Route path="/vendors" element={<GlobalVendorsPage />} />
+            <Route path="/proposals" element={<GlobalProposalsPage />} />
+            <Route path="/analytics" element={<GlobalAnalyticsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
 
             {/* 404 Fallback */}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />

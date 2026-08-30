@@ -20,6 +20,7 @@ export const CreateProcurementPage: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const categories: ProcurementCategory[] = [
     'IT & Software',
@@ -54,7 +55,7 @@ export const CreateProcurementPage: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!validate()) {
@@ -62,22 +63,25 @@ export const CreateProcurementPage: React.FC = () => {
     }
 
     setIsSubmitting(true);
+    setApiError(null);
 
-    // Save project in client session state and navigate to workspace
-    const newProject = createProject({
-      name: name.trim(),
-      description: description.trim() || undefined,
-      category,
-      budget: budget ? Number(budget) : null,
-      currency,
-      deadline: deadline || null,
-      evaluationObjective: evaluationObjective.trim() || undefined,
-    });
+    try {
+      // Save project via backend API and retrieve real database UUID
+      const newProject = await createProject({
+        name: name.trim(),
+        description: description.trim() || undefined,
+        category,
+        budget: budget ? Number(budget) : null,
+        currency,
+        deadline: deadline || null,
+        evaluationObjective: evaluationObjective.trim() || undefined,
+      });
 
-    setTimeout(() => {
-      setIsSubmitting(false);
       navigate(`/procurement/${newProject.id}`);
-    }, 400);
+    } catch (err: any) {
+      setApiError(err?.message || 'Unable to create project. Please verify API connection.');
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -102,20 +106,26 @@ export const CreateProcurementPage: React.FC = () => {
         }
       />
 
-      {/* Backend Integration Pending Notice */}
+      {/* Backend Integration Active Notice */}
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-xs text-emerald-900 shadow-xs">
         <div className="flex items-start space-x-3">
           <Info className="h-5 w-5 text-emerald-700 flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div className="font-semibold text-emerald-950">
-              Phase 2 Client-Side Validation & Workspace Preview
+              PostgreSQL Sourcing Persistence Active
             </div>
             <p className="text-emerald-800 leading-relaxed">
-              This form implements complete client-side validation. Created projects will open in the <strong>Procurement Workspace</strong> for live requirement and vendor configuration. Database persistence will be activated upon backend endpoint deployment.
+              New projects are initialized in the database, assigned a cryptographic UUID, and registered with a <code>procurement_created</code> audit provenance event.
             </p>
           </div>
         </div>
       </div>
+
+      {apiError && (
+        <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+          {apiError}
+        </div>
+      )}
 
       {/* Main Creation Form */}
       <form
@@ -284,7 +294,7 @@ export const CreateProcurementPage: React.FC = () => {
             className="inline-flex items-center space-x-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 text-xs shadow-sm transition-colors cursor-pointer disabled:opacity-50"
           >
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            <span>{isSubmitting ? 'Opening Workspace...' : 'Create Procurement'}</span>
+            <span>{isSubmitting ? 'Creating Project...' : 'Create Procurement'}</span>
           </button>
         </div>
       </form>

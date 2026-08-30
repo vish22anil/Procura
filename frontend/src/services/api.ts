@@ -4,13 +4,14 @@
  */
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+  import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 export class ApiError extends Error {
   constructor(
     public status: number,
     public statusText: string,
-    message: string
+    message: string,
+    public details?: any
   ) {
     super(message);
     this.name = 'ApiError';
@@ -18,7 +19,7 @@ export class ApiError extends Error {
 }
 
 /**
- * Generic fetch wrapper with standard headers and timeout
+ * Generic fetch wrapper with standard headers, multipart detection, and timeout handling.
  */
 export async function apiFetch<T>(
   endpoint: string,
@@ -27,13 +28,15 @@ export async function apiFetch<T>(
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
   const headers = new Headers(options.headers || {});
-  if (!headers.has('Content-Type')) {
+  
+  // Only set Content-Type to JSON if body is NOT FormData
+  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  // Enforce a 5-second timeout for standard health & quick API calls
+  // 15-second timeout for upload/processing calls
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
     const response = await fetch(url, {
@@ -43,11 +46,38 @@ export async function apiFetch<T>(
     });
 
     if (!response.ok) {
+      let errorDetail: any = null;
+      let userFriendlyMessage = `API request failed with HTTP ${response.status}: ${response.statusText}`;
+
+      try {
+        errorDetail = await response.json();
+        if (errorDetail?.detail) {
+          userFriendlyMessage = typeof errorDetail.detail === 'string'
+            ? errorDetail.detail
+            : JSON.stringify(errorDetail.detail);
+        }
+      } catch {
+        // Fallback status mappings
+        if (response.status === 404) {
+          userFriendlyMessage = 'Requested procurement record was not found.';
+        } else if (response.status === 422) {
+          userFriendlyMessage = 'Please review the highlighted fields.';
+        } else if (response.status >= 500) {
+          userFriendlyMessage = 'Procura encountered an unexpected server error.';
+        }
+      }
+
       throw new ApiError(
         response.status,
         response.statusText,
-        `API request failed with HTTP ${response.status}: ${response.statusText}`
+        userFriendlyMessage,
+        errorDetail
       );
+    }
+
+    // Handle 204 No Content
+    if (response.status === 204) {
+      return null as unknown as T;
     }
 
     return (await response.json()) as T;
@@ -56,7 +86,9 @@ export async function apiFetch<T>(
       throw error;
     }
     const message =
-      error instanceof Error ? error.message : 'Unknown network error';
+      error instanceof Error && error.name === 'AbortError'
+        ? 'Request timed out waiting for Procura API.'
+        : 'Unable to connect to Procura API.';
     throw new ApiError(0, 'NetworkError', message);
   } finally {
     clearTimeout(timeoutId);

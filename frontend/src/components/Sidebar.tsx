@@ -17,7 +17,6 @@ interface NavigationItem {
   path: string;
   icon: React.ElementType;
   badge?: string;
-  inDev?: boolean;
 }
 
 export const Sidebar: React.FC = () => {
@@ -26,9 +25,9 @@ export const Sidebar: React.FC = () => {
   const navigationItems: NavigationItem[] = [
     { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { id: 'projects', label: 'Procurement Projects', path: '/procurement', icon: FolderKanban },
-    { id: 'vendors', label: 'Vendors', path: '/vendors', icon: Building2, inDev: true },
-    { id: 'proposals', label: 'Proposals', path: '/proposals', icon: FileSpreadsheet, inDev: true },
-    { id: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChart3, inDev: true },
+    { id: 'vendors', label: 'Suppliers', path: '/vendors', icon: Building2 },
+    { id: 'proposals', label: 'Proposals', path: '/proposals', icon: FileSpreadsheet },
+    { id: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChart3 },
     { id: 'settings', label: 'Settings', path: '/settings', icon: Settings },
   ];
 
@@ -87,17 +86,7 @@ export const Sidebar: React.FC = () => {
                 <span>{item.label}</span>
               </div>
 
-              {item.inDev ? (
-                <span
-                  className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded ${
-                    active
-                      ? 'bg-emerald-800 text-emerald-200'
-                      : 'bg-slate-100 text-slate-400 border border-slate-200'
-                  }`}
-                >
-                  Phase 3
-                </span>
-              ) : item.badge ? (
+              {item.badge && (
                 <span
                   className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                     active
@@ -107,7 +96,7 @@ export const Sidebar: React.FC = () => {
                 >
                   {item.badge}
                 </span>
-              ) : null}
+              )}
             </Link>
           );
         })}
@@ -118,8 +107,8 @@ export const Sidebar: React.FC = () => {
         <ConnectionStatus />
 
         <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-          <span>Phase 2: Workspace</span>
-          <span className="font-mono">v0.2.0</span>
+          <span>Enterprise Sourcing</span>
+          <span className="font-mono font-semibold text-emerald-700">v1.0.0</span>
         </div>
       </div>
     </aside>

@@ -4,7 +4,8 @@ export type ProposalProcessingStatus =
   | 'processing'
   | 'analyzed'
   | 'needs_review'
-  | 'failed';
+  | 'failed'
+  | 'evaluated';
 
 export interface Proposal {
   id: string;

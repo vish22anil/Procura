@@ -18,6 +18,8 @@ export const RequirementsPage: React.FC = () => {
   const [category, setCategory] = useState('Technical Compliance');
   const [importance, setImportance] = useState<RequirementImportance>('Mandatory');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const requirements = projectId ? getRequirements(projectId) : [];
 
@@ -38,7 +40,7 @@ export const RequirementsPage: React.FC = () => {
     'Other',
   ];
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!projectId) return;
 
@@ -52,21 +54,30 @@ export const RequirementsPage: React.FC = () => {
       return;
     }
 
-    addRequirement({
-      projectId,
-      name: name.trim(),
-      description: description.trim() || undefined,
-      category,
-      importance,
-    });
+    setIsSubmitting(true);
+    setApiError(null);
 
-    // Reset & close
-    setName('');
-    setDescription('');
-    setCategory('Technical Compliance');
-    setImportance('Mandatory');
-    setErrors({});
-    setIsModalOpen(false);
+    try {
+      await addRequirement({
+        projectId,
+        name: name.trim(),
+        description: description.trim() || undefined,
+        category,
+        importance,
+      });
+
+      // Reset & close
+      setName('');
+      setDescription('');
+      setCategory('Technical Compliance');
+      setImportance('Mandatory');
+      setErrors({});
+      setIsModalOpen(false);
+    } catch (err: any) {
+      setApiError(err?.message || 'Failed to save requirement to database.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -81,7 +92,10 @@ export const RequirementsPage: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+            setApiError(null);
+            setIsModalOpen(true);
+          }}
           className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
@@ -97,7 +111,10 @@ export const RequirementsPage: React.FC = () => {
           description="Add the criteria your vendors will be evaluated against."
           action={
             <button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => {
+                setApiError(null);
+                setIsModalOpen(true);
+              }}
               className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
@@ -160,6 +177,12 @@ export const RequirementsPage: React.FC = () => {
         maxWidth="lg"
       >
         <form onSubmit={handleAdd} className="space-y-4">
+          {apiError && (
+            <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+              {apiError}
+            </div>
+          )}
+
           <FormField
             label="Requirement Name"
             id="req-name"
@@ -234,10 +257,11 @@ export const RequirementsPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              <span>Save Requirement</span>
+              <span>{isSubmitting ? 'Saving...' : 'Save Requirement'}</span>
             </button>
           </div>
         </form>

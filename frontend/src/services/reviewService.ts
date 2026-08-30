@@ -1,60 +1,56 @@
 import { apiFetch } from './api';
 import {
   ProposalFinding,
-  EvidenceReference,
   ReviewAction,
   ClarificationRequest,
 } from '../types';
 
-/**
- * Interface contract for future Procura Human Review & Evidence Inspection API
- */
-export interface ReviewServiceContract {
-  getFindings(proposalId: string): Promise<ProposalFinding[]>;
-  getEvidenceById(proposalId: string, evidenceId: string): Promise<EvidenceReference | null>;
-  submitReview(
-    proposalId: string,
-    findingId: string,
-    action: ReviewAction,
-    notes?: string
-  ): Promise<ProposalFinding>;
-  submitClarification(
-    proposalId: string,
-    clarification: ClarificationRequest
-  ): Promise<ClarificationRequest>;
+export function normalizeFinding(raw: any): ProposalFinding {
+  return {
+    id: raw.id,
+    proposalId: raw.proposal_id,
+    requirementId: raw.requirement_id,
+    type: raw.finding_type || 'compliance',
+    title: raw.title,
+    description: raw.description,
+    status: raw.status || 'pending',
+    reviewedBy: raw.reviewed_by,
+    reviewedAt: raw.reviewed_at,
+    reviewNotes: raw.review_notes,
+    evidenceReferences: (raw.evidence_references || []).map((e: any) => ({
+      id: e.id,
+      documentId: e.proposal_id,
+      pageNumber: e.page_number,
+      quotedText: e.quoted_text,
+      boundingBox: e.bounding_box,
+      confidence: e.confidence,
+      extractionMethod: e.extraction_method,
+      checksum: e.checksum_sha256,
+    })),
+  };
 }
 
 /**
- * Production API Service Implementation
- * Ready for future backend endpoints:
- * - GET  /api/v1/proposals/:proposalId/findings
- * - GET  /api/v1/proposals/:proposalId/evidence/:evidenceId
- * - POST /api/v1/proposals/:proposalId/findings/:findingId/review
- * - POST /api/v1/proposals/:proposalId/clarifications
+ * Production Human Review & Clarifications API Client
  */
-export const reviewApiService: ReviewServiceContract = {
+export const reviewApiService = {
   async getFindings(proposalId: string): Promise<ProposalFinding[]> {
-    return await apiFetch<ProposalFinding[]>(`/proposals/${proposalId}/findings`);
-  },
-
-  async getEvidenceById(
-    proposalId: string,
-    evidenceId: string
-  ): Promise<EvidenceReference | null> {
-    return await apiFetch<EvidenceReference>(`/proposals/${proposalId}/evidence/${evidenceId}`);
+    const rawList = await apiFetch<any[]>(`/proposals/${proposalId}/findings`);
+    return rawList.map(normalizeFinding);
   },
 
   async submitReview(
     proposalId: string,
     findingId: string,
     action: ReviewAction,
-    notes?: string
-  ): Promise<ProposalFinding> {
-    return await apiFetch<ProposalFinding>(
+    reviewer: string = 'lead_procurement_officer',
+    comment?: string
+  ): Promise<any> {
+    return await apiFetch<any>(
       `/proposals/${proposalId}/findings/${findingId}/review`,
       {
         method: 'POST',
-        body: JSON.stringify({ action, notes }),
+        body: JSON.stringify({ action, reviewer, comment }),
       }
     );
   },
@@ -63,12 +59,33 @@ export const reviewApiService: ReviewServiceContract = {
     proposalId: string,
     clarification: ClarificationRequest
   ): Promise<ClarificationRequest> {
-    return await apiFetch<ClarificationRequest>(
-      `/proposals/${proposalId}/clarifications`,
-      {
-        method: 'POST',
-        body: JSON.stringify(clarification),
-      }
-    );
+    const payload = {
+      project_id: clarification.proposalId, // context will supply
+      proposal_id: proposalId,
+      vendor_id: clarification.vendorId,
+      requirement_id: clarification.requirementId || null,
+      finding_id: clarification.findingId || null,
+      subject: clarification.question.substring(0, 80),
+      message: `${clarification.question}${clarification.additionalContext ? `\n\nContext: ${clarification.additionalContext}` : ''}`,
+      status: 'draft',
+      created_by: 'procurement_officer',
+    };
+
+    const raw = await apiFetch<any>(`/proposals/${proposalId}/clarifications`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    return {
+      id: raw.id,
+      proposalId: raw.proposal_id,
+      vendorId: raw.vendor_id,
+      vendorName: clarification.vendorName,
+      requirementId: raw.requirement_id,
+      findingId: raw.finding_id,
+      question: raw.message,
+      status: raw.status,
+      createdAt: raw.created_at,
+    };
   },
 };

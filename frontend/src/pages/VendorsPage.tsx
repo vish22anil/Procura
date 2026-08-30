@@ -17,10 +17,12 @@ export const VendorsPage: React.FC = () => {
   const [contactEmail, setContactEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const vendors = projectId ? getVendors(projectId) : [];
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!projectId) return;
 
@@ -38,21 +40,30 @@ export const VendorsPage: React.FC = () => {
       return;
     }
 
-    addVendor({
-      projectId,
-      name: name.trim(),
-      description: description.trim() || undefined,
-      contactEmail: contactEmail.trim() || undefined,
-      website: website.trim() || undefined,
-    });
+    setIsSubmitting(true);
+    setApiError(null);
 
-    // Reset & close
-    setName('');
-    setDescription('');
-    setContactEmail('');
-    setWebsite('');
-    setErrors({});
-    setIsModalOpen(false);
+    try {
+      await addVendor({
+        projectId,
+        name: name.trim(),
+        description: description.trim() || undefined,
+        contactEmail: contactEmail.trim() || undefined,
+        website: website.trim() || undefined,
+      });
+
+      // Reset & close
+      setName('');
+      setDescription('');
+      setContactEmail('');
+      setWebsite('');
+      setErrors({});
+      setIsModalOpen(false);
+    } catch (err: any) {
+      setApiError(err?.message || 'Failed to register vendor.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -67,7 +78,10 @@ export const VendorsPage: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+            setApiError(null);
+            setIsModalOpen(true);
+          }}
           className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
@@ -83,14 +97,17 @@ export const VendorsPage: React.FC = () => {
           description="Add participating vendors to this procurement project."
           action={
             <button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => {
+                setApiError(null);
+                setIsModalOpen(true);
+              }}
               className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add First Vendor</span>
             </button>
           }
-          footerNote="Once vendors are registered, their unstructured proposals will be uploaded and parsed in the next phase."
+          footerNote="Once vendors are registered, upload their PDF proposals to trigger automatic clause extraction and scoring."
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
@@ -180,6 +197,12 @@ export const VendorsPage: React.FC = () => {
         maxWidth="lg"
       >
         <form onSubmit={handleAdd} className="space-y-4">
+          {apiError && (
+            <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+              {apiError}
+            </div>
+          )}
+
           <FormField
             label="Vendor / Company Name"
             id="ven-name"
@@ -255,10 +278,11 @@ export const VendorsPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              <span>Save Vendor</span>
+              <span>{isSubmitting ? 'Saving...' : 'Save Vendor'}</span>
             </button>
           </div>
         </form>

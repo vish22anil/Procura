@@ -25,10 +25,92 @@ export interface EvidenceCitation {
   documentId?: string;
   documentName?: string;
   pageNumber?: number;
+  page_number?: number;
   excerpt?: string;
-  confidenceScore?: number; // 0.0 to 1.0 (optional)
+  quoted_text?: string;
+  confidenceScore?: number;
+  confidence?: number;
   bbox?: BoundingBox;
+  bounding_box?: BoundingBox;
+  extractionMethod?: string;
+  extraction_method?: string;
   extractedAt?: string;
+}
+
+export interface RequirementMatchResult {
+  requirement_id: string;
+  requirement_name: string;
+  requirement_category?: string;
+  importance: string;
+  proposal_id: string;
+  vendor_id: string;
+  status: RequirementMatchStatus;
+  score: number;
+  reason: string;
+  extracted_value?: string;
+  target_value?: string;
+  source_fact_id?: string;
+  evidence_reference?: EvidenceCitation;
+}
+
+export interface RiskFindingModel {
+  id?: string;
+  project_id: string;
+  vendor_id: string;
+  proposal_id: string;
+  rule_id: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  title: string;
+  description: string;
+  source_type: string;
+  source_id?: string;
+  evidence_reference?: EvidenceCitation;
+}
+
+export interface DimensionScoreData {
+  dimension: string;
+  score: number;
+  max_score: number;
+  weight: number;
+  coverage_percentage: number;
+  evaluated_count: number;
+  total_count: number;
+  unknown_count: number;
+  critical_failures: number;
+}
+
+export interface VendorEvaluationModel {
+  id?: string;
+  project_id: string;
+  vendor_id: string;
+  vendor_name: string;
+  proposal_id: string;
+  overall_score: number;
+  coverage_percentage: number;
+  commercial_score: number;
+  technical_score: number;
+  risk_score: number;
+  mandatory_failures: number;
+  unknown_count: number;
+  risk_count: number;
+  ranking_eligible: boolean;
+  rank?: number | null;
+  status: string;
+  decision_recommendation?: string;
+  dimension_scores: Record<string, DimensionScoreData>;
+  requirement_matches: RequirementMatchResult[];
+  risk_findings: RiskFindingModel[];
+  generated_at?: string;
+}
+
+export interface MultiVendorComparisonMatrix {
+  project_id: string;
+  project_name: string;
+  total_vendors: number;
+  evaluated_vendors: number;
+  ranking_eligible_vendors: number;
+  vendors: VendorEvaluationModel[];
+  comparison_timestamp: string;
 }
 
 export interface VendorRequirementEvaluation {
@@ -39,7 +121,7 @@ export interface VendorRequirementEvaluation {
   dimension?: EvaluationDimension;
   finding?: string;
   evidence?: EvidenceCitation;
-  score?: number; // Optional numeric score when populated by engine
+  score?: number;
   evaluatedAt?: string;
 }
 

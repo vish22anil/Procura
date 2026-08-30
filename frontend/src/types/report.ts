@@ -13,7 +13,14 @@ export type AuditEventType =
   | 'requirement_updated'
   | 'vendor_created'
   | 'proposal_uploaded'
+  | 'proposal_processing_started'
+  | 'proposal_document_extracted'
+  | 'clause_segmentation_completed'
+  | 'fact_extraction_completed'
   | 'proposal_processed'
+  | 'proposal_processing_failed'
+  | 'evaluation_started'
+  | 'evaluation_completed'
   | 'evaluation_generated'
   | 'evidence_reviewed'
   | 'decision_finalized';
@@ -35,6 +42,41 @@ export interface ProvenanceRecord {
   document?: string;
   page?: number;
   action: string;
+}
+
+export interface DecisionData {
+  selected_vendor_id: string;
+  selected_vendor_name: string;
+  comment: string;
+  reviewer: string;
+  finalized_at: string;
+}
+
+export interface ExecutiveReportSummary {
+  project_id: string;
+  project_name: string;
+  category: string;
+  budget?: number | null;
+  currency: string;
+  deadline?: string | null;
+  status: string;
+  created_at: string;
+  requirements_count: number;
+  mandatory_requirements_count: number;
+  vendors_count: number;
+  proposals_count: number;
+  processed_proposals_count: number;
+  evaluation_status: string;
+  vendors: any[];
+  review_summary: {
+    total_findings: number;
+    accepted_count: number;
+    rejected_count: number;
+    clarification_count: number;
+    pending_count: number;
+  };
+  audit_events_count: number;
+  decision?: DecisionData | null;
 }
 
 export interface ReportSummary {

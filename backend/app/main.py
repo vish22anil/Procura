@@ -1,7 +1,33 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api.routes.api import api_router
+from app.db.session import engine
+from app.models.base import Base
+import app.models  # Ensure all domain models are registered with Base.metadata
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Application startup and shutdown lifespan context.
+    Creates storage directory and auto-initializes relational tables if configured.
+    """
+    # 1. Ensure storage directory exists
+    storage_path = Path("storage/proposals")
+    storage_path.mkdir(parents=True, exist_ok=True)
+
+    # 2. Initialize database tables if engine is active
+    if engine is not None:
+        try:
+            Base.metadata.create_all(bind=engine)
+        except Exception as e:
+            print(f"[Procura DB] Notice during table initialization: {e}")
+
+    yield
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -10,6 +36,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
 )
 
 # CORS (Cross-Origin Resource Sharing) Middleware

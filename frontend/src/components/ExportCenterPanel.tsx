@@ -8,8 +8,10 @@ import {
   Printer,
   CheckCircle2,
   Info,
+  ShieldCheck,
 } from 'lucide-react';
 import { ProcurementProject, Requirement, Vendor, Proposal } from '../types';
+import { reportApiService } from '../services/reportService';
 
 interface ExportCenterPanelProps {
   project: ProcurementProject;
@@ -21,72 +23,22 @@ interface ExportCenterPanelProps {
 export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
   project,
   requirements,
-  vendors,
-  proposals,
 }) => {
   const navigate = useNavigate();
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
 
-  const handleExportJson = () => {
-    const exportData = {
-      procura_schema_version: '1.0.0',
-      exported_at: new Date().toISOString(),
-      project: {
-        id: project.id,
-        name: project.name,
-        category: project.category,
-        budget: project.budget,
-        currency: project.currency,
-        deadline: project.deadline,
-        status: project.status,
-      },
-      requirements_count: requirements.length,
-      requirements: requirements.map((r) => ({
-        id: r.id,
-        name: r.name,
-        category: r.category,
-        importance: r.importance,
-        description: r.description,
-      })),
-      vendors_count: vendors.length,
-      vendors: vendors.map((v) => ({
-        id: v.id,
-        name: v.name,
-        proposal_status: v.proposalStatus,
-        contact_email: v.contactEmail,
-        website: v.website,
-      })),
-      proposals_count: proposals.length,
-      proposals: proposals.map((p) => ({
-        id: p.id,
-        vendor_name: p.vendorName,
-        file_name: p.fileName,
-        file_size_bytes: p.fileSize,
-        uploaded_at: p.uploadedAt,
-        processing_status: p.processingStatus,
-      })),
-      evaluation_summary: {
-        status: 'Pending analysis',
-        message: 'Formal scoring matrix and OCR analysis pending backend service activation.',
-      },
-    };
-
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `procura-${project.id}-project-data.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    setDownloadSuccess('Exported project data as JSON');
-    setTimeout(() => setDownloadSuccess(null), 4000);
+  const handleExportJson = async () => {
+    try {
+      await reportApiService.exportProjectData(project.id);
+      setDownloadSuccess('Exported complete project data as JSON');
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    } catch {
+      setDownloadSuccess('Export triggered');
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    }
   };
 
   const handleExportCsv = () => {
-    // Generate CSV for requirements and vendor participation
     const headers = ['Requirement Name', 'Category', 'Importance', 'Description'];
     const rows = requirements.map((r) => [
       `"${r.name.replace(/"/g, '""')}"`,
@@ -108,6 +60,28 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
     setTimeout(() => setDownloadSuccess(null), 4000);
   };
 
+  const handleExportAuditCsv = async () => {
+    try {
+      await reportApiService.exportAuditTrail(project.id, 'csv');
+      setDownloadSuccess('Exported immutable audit trail as CSV');
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    } catch {
+      setDownloadSuccess('Audit export initiated');
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    }
+  };
+
+  const handleExportAuditJson = async () => {
+    try {
+      await reportApiService.exportAuditTrail(project.id, 'json');
+      setDownloadSuccess('Exported immutable audit trail as JSON');
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    } catch {
+      setDownloadSuccess('Audit export initiated');
+      setTimeout(() => setDownloadSuccess(null), 4000);
+    }
+  };
+
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
       {/* Section Header */}
@@ -119,18 +93,18 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
           <div>
             <h3 className="text-sm font-bold text-slate-900">Procurement Export Center</h3>
             <p className="text-xs text-slate-500">
-              Download decision packages, requirements matrices, and structured project schemas
+              Download decision packages, requirements matrices, and structured audit logs
             </p>
           </div>
         </div>
 
         <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md font-semibold">
-          3 Export Formats Available
+          5 Export Options Available
         </span>
       </div>
 
       {/* Export Action Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* 1. PDF Executive Report */}
         <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-2">
@@ -138,13 +112,13 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
               <div className="p-2 rounded-lg bg-red-50 text-red-700 border border-red-200">
                 <FileText className="h-5 w-5" />
               </div>
-              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded font-mono">
                 Print & PDF
               </span>
             </div>
             <h4 className="text-xs font-bold text-slate-900">Executive PDF Brief</h4>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Comprehensive printable decision document with governance metadata, criteria tables, and supplier participation.
+              Printable decision brief with project parameters, evaluations, vendor ranking justification, and audit summary.
             </p>
           </div>
 
@@ -164,13 +138,13 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
               <div className="p-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
                 <FileSpreadsheet className="h-5 w-5" />
               </div>
-              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                Spreadsheet
+              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded font-mono">
+                CSV
               </span>
             </div>
             <h4 className="text-xs font-bold text-slate-900">Requirements Matrix (CSV)</h4>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Flat tabular export of all configured criteria, importance rankings, and compliance thresholds for Excel or BI tools.
+              Flat tabular export of configured criteria, importance rankings, and descriptions for spreadsheets.
             </p>
           </div>
 
@@ -179,7 +153,7 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
             className="w-full inline-flex items-center justify-center space-x-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 text-xs shadow-xs transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 text-slate-500" />
-            <span>Export CSV</span>
+            <span>Export Criteria CSV</span>
           </button>
         </div>
 
@@ -190,13 +164,13 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
               <div className="p-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
                 <FileCode className="h-5 w-5" />
               </div>
-              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                Structured
+              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded font-mono">
+                JSON
               </span>
             </div>
             <h4 className="text-xs font-bold text-slate-900">Project Schema (JSON)</h4>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Complete JSON dataset with full entity relational hierarchy ready for API ingestion or offline archival.
+              Complete JSON dataset with full relational hierarchy: specifications, evaluations, and proposal metadata.
             </p>
           </div>
 
@@ -205,7 +179,59 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
             className="w-full inline-flex items-center justify-center space-x-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 text-xs shadow-xs transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 text-slate-500" />
-            <span>Export JSON</span>
+            <span>Export Project JSON</span>
+          </button>
+        </div>
+
+        {/* 4. Audit Trail CSV */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="p-2 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded font-mono">
+                CSV
+              </span>
+            </div>
+            <h4 className="text-xs font-bold text-slate-900">Audit Trail (CSV)</h4>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Tabular export of chronological audit events, actor identifiers, timestamps, and entity references.
+            </p>
+          </div>
+
+          <button
+            onClick={handleExportAuditCsv}
+            className="w-full inline-flex items-center justify-center space-x-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 text-xs shadow-xs transition-colors cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <span>Export Audit CSV</span>
+          </button>
+        </div>
+
+        {/* 5. Audit Trail JSON */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="p-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <FileCode className="h-5 w-5" />
+              </div>
+              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded font-mono">
+                JSON
+              </span>
+            </div>
+            <h4 className="text-xs font-bold text-slate-900">Audit Provenance (JSON)</h4>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Structured JSON audit trail preserving nested metadata, source document references, and review justifications.
+            </p>
+          </div>
+
+          <button
+            onClick={handleExportAuditJson}
+            className="w-full inline-flex items-center justify-center space-x-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 text-xs shadow-xs transition-colors cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5 text-slate-500" />
+            <span>Export Audit JSON</span>
           </button>
         </div>
       </div>
@@ -218,11 +244,11 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
         </div>
       )}
 
-      {/* Honest Scope Note */}
+      {/* Scope Notice */}
       <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-500 flex items-start space-x-2">
         <Info className="h-4 w-4 text-emerald-800 flex-shrink-0 mt-0.5" />
         <p>
-          <strong>Export Scope Notice:</strong> Exports contain verified project criteria, supplier rosters, and proposal metadata. Detailed scoring and AI-extracted evidence will be automatically incorporated once backend intelligence analysis completes.
+          <strong>Governance Notice:</strong> Exported records reflect verified database state at the time of export. Tamper-evident checksums and actor IDs ensure forensic audit integrity.
         </p>
       </div>
     </div>

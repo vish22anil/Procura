@@ -33,7 +33,7 @@ export const RecentProjectsPlaceholder: React.FC = () => {
           ) : (
             <span className="inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
               <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-emerald-600" />
-              Phase 2 Active
+              Live Sourcing Pipeline
             </span>
           )}
         </div>

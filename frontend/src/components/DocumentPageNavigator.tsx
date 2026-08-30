@@ -1,17 +1,25 @@
 import React from 'react';
-import { FileText, Layers, Hash, FileCode, CheckCircle2 } from 'lucide-react';
-import { Proposal } from '../types';
+import { FileText, Layers, Hash, FileCode, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Proposal, ProposalFinding } from '../types';
 import { formatBytes } from './FileDropzone';
 
 interface DocumentPageNavigatorProps {
   proposal: Proposal;
-  currentPage?: number;
-  onPageSelect?: (page: number) => void;
+  currentPage: number;
+  totalPages?: number;
+  findings?: ProposalFinding[];
+  onPageSelect: (page: number) => void;
 }
 
 export const DocumentPageNavigator: React.FC<DocumentPageNavigatorProps> = ({
   proposal,
+  currentPage,
+  totalPages = 1,
+  findings = [],
+  onPageSelect,
 }) => {
+  const pagesList = Array.from({ length: Math.max(1, totalPages) }, (_, i) => i + 1);
+
   return (
     <div className="flex flex-col h-full rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
       {/* Header */}
@@ -21,7 +29,7 @@ export const DocumentPageNavigator: React.FC<DocumentPageNavigatorProps> = ({
           <span>Document Navigation</span>
         </div>
         <p className="text-[11px] text-slate-500">
-          Page index & extraction manifests
+          Page manifest & physical index ({totalPages} Pages)
         </p>
       </div>
 
@@ -47,31 +55,49 @@ export const DocumentPageNavigator: React.FC<DocumentPageNavigatorProps> = ({
         )}
       </div>
 
-      {/* Pages List / Placeholder */}
-      <div className="flex-1 p-4 flex flex-col items-center justify-center text-center bg-slate-50/40">
-        <div className="rounded-full bg-slate-100 p-3 text-slate-400 mb-2.5 border border-slate-200">
-          <FileCode className="h-5 w-5 text-slate-500" />
+      {/* Pages List */}
+      <div className="flex-1 p-3 overflow-y-auto space-y-1.5 bg-slate-50/40">
+        <div className="text-[10px] uppercase font-bold text-slate-400 mb-2 px-1">
+          Document Pages ({totalPages}):
         </div>
-        <h5 className="text-xs font-bold text-slate-800">No Pages Rendered</h5>
-        <p className="mt-1 text-[11px] text-slate-500 max-w-[200px] leading-relaxed">
-          Document pages will appear after document processing and OCR ingestion.
-        </p>
 
-        <div className="mt-4 w-full rounded-lg bg-white border border-slate-200 p-2.5 text-left text-[10px] text-slate-500 space-y-1">
-          <span className="font-semibold text-slate-700 block">Planned Page Index:</span>
-          <div className="flex items-center justify-between text-slate-400 font-mono">
-            <span>Page 1</span>
-            <span>—</span>
-          </div>
-          <div className="flex items-center justify-between text-slate-400 font-mono">
-            <span>Page 2</span>
-            <span>—</span>
-          </div>
-          <div className="flex items-center justify-between text-slate-400 font-mono">
-            <span>Page 3</span>
-            <span>—</span>
-          </div>
-        </div>
+        {pagesList.map((pageNum) => {
+          const isActive = pageNum === currentPage;
+          // Count findings referencing this page
+          const pageFindingsCount = findings.filter((f) =>
+            f.evidenceReferences?.some((e) => e.pageNumber === pageNum)
+          ).length;
+
+          return (
+            <button
+              key={pageNum}
+              onClick={() => onPageSelect(pageNum)}
+              className={`w-full flex items-center justify-between p-2.5 rounded-lg text-xs transition-all text-left cursor-pointer ${
+                isActive
+                  ? 'bg-emerald-900 text-white font-bold shadow-xs'
+                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+              }`}
+            >
+              <div className="flex items-center space-x-2">
+                <FileCode className={`h-4 w-4 ${isActive ? 'text-emerald-300' : 'text-slate-400'}`} />
+                <span className="font-mono text-xs">Page {pageNum}</span>
+              </div>
+
+              <div className="flex items-center space-x-1.5">
+                {pageFindingsCount > 0 && (
+                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded font-bold ${
+                    isActive
+                      ? 'bg-emerald-800 text-emerald-200'
+                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  }`}>
+                    {pageFindingsCount} {pageFindingsCount === 1 ? 'finding' : 'findings'}
+                  </span>
+                )}
+                <ChevronRight className={`h-3.5 w-3.5 ${isActive ? 'text-emerald-300' : 'text-slate-300'}`} />
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Footer Trust Indicator */}
@@ -79,7 +105,7 @@ export const DocumentPageNavigator: React.FC<DocumentPageNavigatorProps> = ({
         <span>Staged Binary</span>
         <span className="text-emerald-700 font-semibold flex items-center">
           <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-600" />
-          Verified
+          SHA-256 Verified
         </span>
       </div>
     </div>

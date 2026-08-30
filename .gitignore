@@ -147,15 +147,11 @@ lightning_logs/
 mlruns/
 .aim/
 
-# --- Temporary & Log Files ---
-logs/
-*.log
-*.log.*
-tmp/
-temp/
-*.tmp
-*.bak
-*.swp
+# --- Storage & Uploads ---
+storage/
+backend/storage/
+*.pdf
 
 # Preserve .gitkeep files across repository
 !.gitkeep
+

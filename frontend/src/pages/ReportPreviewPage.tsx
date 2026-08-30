@@ -1,22 +1,46 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Printer,
   ArrowLeft,
   ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
 import { useProcurement } from '../context/ProcurementContext';
 import { formatBytes } from '../components/FileDropzone';
+import { ExecutiveReportSummary, AuditEvent } from '../types';
+import { reportApiService } from '../services/reportService';
 
 export const ReportPreviewPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const { getProject, getRequirements, getVendors, getProposals } = useProcurement();
 
+  const [reportSummary, setReportSummary] = useState<ExecutiveReportSummary | null>(null);
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
+
   const project = projectId ? getProject(projectId) : undefined;
   const requirements = projectId ? getRequirements(projectId) : [];
   const vendors = projectId ? getVendors(projectId) : [];
   const proposals = projectId ? getProposals(projectId) : [];
+
+  const loadData = useCallback(async () => {
+    if (!projectId) return;
+    try {
+      const [summary, events] = await Promise.all([
+        reportApiService.getExecutiveReportSummary(projectId),
+        reportApiService.getAuditEvents(projectId),
+      ]);
+      setReportSummary(summary);
+      setAuditEvents(events);
+    } catch (err: any) {
+      console.warn('[Report Preview Data Notice]', err);
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   if (!project) {
     return (
@@ -33,7 +57,10 @@ export const ReportPreviewPage: React.FC = () => {
     window.print();
   };
 
-  const mandatoryCount = requirements.filter((r) => r.importance === 'Mandatory').length;
+  const mandatoryCount = requirements.filter((r) => r.importance.toLowerCase() === 'mandatory').length;
+  const evaluatedVendors = reportSummary?.vendors || [];
+  const decision = reportSummary?.decision;
+  const reviewSummary = reportSummary?.review_summary;
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
@@ -75,10 +102,10 @@ export const ReportPreviewPage: React.FC = () => {
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-950 mt-3 tracking-tight">
-              Executive Procurement Brief
+              Executive Procurement Decision Brief
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Verified Project Specification, Supplier Submissions & Evaluation Baseline
+              Verified Project Specification, Supplier Submissions, Multi-Criteria Evaluations & Audit Provenance
             </p>
           </div>
 
@@ -96,7 +123,7 @@ export const ReportPreviewPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Section 1: Procurement Metadata Overview */}
+        {/* SECTION 1: Procurement Metadata Overview */}
         <div className="space-y-3">
           <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
             1. Procurement Overview & Context
@@ -130,15 +157,9 @@ export const ReportPreviewPage: React.FC = () => {
               <strong>Scope Description:</strong> {project.description}
             </div>
           )}
-
-          {project.evaluationObjective && (
-            <div className="text-xs text-slate-700 leading-relaxed">
-              <strong>Evaluation Objective:</strong> {project.evaluationObjective}
-            </div>
-          )}
         </div>
 
-        {/* Section 2: Requirements & Evaluation Criteria */}
+        {/* SECTION 2: Requirements Scope */}
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-1">
             <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900">
@@ -159,7 +180,7 @@ export const ReportPreviewPage: React.FC = () => {
                     <th className="py-2.5 px-4">Requirement</th>
                     <th className="py-2.5 px-3">Category</th>
                     <th className="py-2.5 px-3">Importance</th>
-                    <th className="py-2.5 px-4">Description / Audit Threshold</th>
+                    <th className="py-2.5 px-4">Description / Benchmark</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -181,14 +202,14 @@ export const ReportPreviewPage: React.FC = () => {
           )}
         </div>
 
-        {/* Section 3: Vendor Roster & Proposal Submissions */}
+        {/* SECTION 3: Participating Suppliers */}
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-1">
             <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900">
-              3. Participating Suppliers & Proposal Documents
+              3. Participating Suppliers & Proposals
             </h2>
             <span className="text-xs text-slate-500 font-mono">
-              {vendors.length} Suppliers • {proposals.length} Submissions
+              {vendors.length} Suppliers • {proposals.length} Uploaded
             </span>
           </div>
 
@@ -200,8 +221,8 @@ export const ReportPreviewPage: React.FC = () => {
                 <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="py-2.5 px-4">Supplier Name</th>
-                    <th className="py-2.5 px-3">Submission Status</th>
-                    <th className="py-2.5 px-4">Attached Document</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-4">Document</th>
                     <th className="py-2.5 px-3 font-mono">File Size</th>
                     <th className="py-2.5 px-3 font-mono">Uploaded Date</th>
                   </tr>
@@ -236,54 +257,227 @@ export const ReportPreviewPage: React.FC = () => {
           )}
         </div>
 
-        {/* Section 4: Multidimensional Evaluation Summary */}
+        {/* SECTION 4: Proposal Ingestion & Extraction Status */}
         <div className="space-y-3">
           <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
-            4. Evaluation Summary by Dimension
+            4. Proposal Processing & Extraction Status
           </h2>
-
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-              <span className="font-bold text-slate-900 block">Commercial Dimension</span>
-              <p className="text-[11px] text-slate-500">
-                Pricing model, line-item schedule, volume discounting, and TCO calculations.
-              </p>
-              <span className="text-[10px] font-mono text-slate-400 block pt-2">Status: Pending analysis</span>
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <span className="text-[10px] text-slate-400 block font-semibold uppercase">Ingestion Pipeline</span>
+              <span className="font-bold text-slate-900 mt-1 block">Deterministic Parsing</span>
+              <span className="text-[11px] text-slate-500 mt-0.5 block">Text blocks, tables & coordinates</span>
             </div>
-
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-              <span className="font-bold text-slate-900 block">Technical Dimension</span>
-              <p className="text-[11px] text-slate-500">
-                Specification fit, architecture compliance, SLA uptime covenants, and delivery milestones.
-              </p>
-              <span className="text-[10px] font-mono text-slate-400 block pt-2">Status: Pending analysis</span>
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <span className="text-[10px] text-slate-400 block font-semibold uppercase">Extracted Facts</span>
+              <span className="font-bold text-emerald-900 mt-1 block">
+                {reviewSummary ? `${reviewSummary.total_findings} Grounded Findings` : 'Pending extraction'}
+              </span>
+              <span className="text-[11px] text-slate-500 mt-0.5 block">Pricing, SLAs, milestones</span>
             </div>
-
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-              <span className="font-bold text-slate-900 block">Contractual Risk Dimension</span>
-              <p className="text-[11px] text-slate-500">
-                Indemnity caps, liability deviations, data privacy governance, and IP covenants.
-              </p>
-              <span className="text-[10px] font-mono text-slate-400 block pt-2">Status: Pending analysis</span>
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <span className="text-[10px] text-slate-400 block font-semibold uppercase">Integrity Verification</span>
+              <span className="font-bold text-emerald-800 mt-1 block">SHA-256 Checksummed</span>
+              <span className="text-[11px] text-slate-500 mt-0.5 block">Stored in local vault</span>
             </div>
           </div>
         </div>
 
-        {/* Section 5: Decision Status & Governance Sign-off */}
+        {/* SECTION 5: Evaluation Results & Weights */}
         <div className="space-y-3">
           <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
-            5. Decision Governance & Provenance Sign-Off
+            5. Multidimensional Evaluation Model
+          </h2>
+          <p className="text-xs text-slate-600">
+            Proposals are evaluated across 3 standardized dimensions: Technical Fit (45% weight), Commercial Terms (40% weight), and Contractual Risk (15% weight) using deterministic rules.
+          </p>
+        </div>
+
+        {/* SECTION 6: Vendor Ranking & Score Breakdown */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-1">
+            <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900">
+              6. Vendor Rankings & Multi-Criteria Scorecards
+            </h2>
+            <span className="text-xs text-slate-500 font-mono">
+              {evaluatedVendors.length} Evaluated Suppliers
+            </span>
+          </div>
+
+          {evaluatedVendors.length === 0 ? (
+            <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500 italic">
+              Pending evaluation. Multi-criteria ranking will appear after executing the evaluation engine.
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-lg border border-slate-200">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th className="py-2.5 px-3 text-center">Rank</th>
+                    <th className="py-2.5 px-4">Supplier</th>
+                    <th className="py-2.5 px-3 text-center font-mono">Technical (45%)</th>
+                    <th className="py-2.5 px-3 text-center font-mono">Commercial (40%)</th>
+                    <th className="py-2.5 px-3 text-center font-mono">Risk (15%)</th>
+                    <th className="py-2.5 px-3 text-center font-mono">Overall Score</th>
+                    <th className="py-2.5 px-3 text-center">Eligibility</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-mono">
+                  {evaluatedVendors.map((v: any, index: number) => {
+                    const rank = v.rank || index + 1;
+                    const isEligible = v.is_eligible !== false;
+
+                    return (
+                      <tr key={v.vendor_id || index}>
+                        <td className="py-2.5 px-3 text-center font-black">
+                          #{rank}
+                        </td>
+                        <td className="py-2.5 px-4 font-sans font-semibold text-slate-900">
+                          {v.vendor_name}
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          {v.technical_score !== undefined ? `${Math.round(v.technical_score)}/100` : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          {v.commercial_score !== undefined ? `${Math.round(v.commercial_score)}/100` : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          {v.risk_score !== undefined ? `${Math.round(v.risk_score)}/100` : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-bold text-emerald-950">
+                          {v.composite_score !== undefined ? `${Math.round(v.composite_score)}/100` : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-sans">
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                            isEligible
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-red-50 text-red-800 border-red-200'
+                          }`}>
+                            {isEligible ? 'Eligible' : 'Disqualified'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* SECTION 7: Risk Findings */}
+        <div className="space-y-3">
+          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
+            7. Identified Risks & Mandatory Criteria Gaps
           </h2>
 
-          <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/50 text-xs text-amber-900 space-y-1">
-            <div className="font-bold flex items-center space-x-1.5">
-              <ShieldCheck className="h-4 w-4 text-amber-800" />
-              <span>Decision Status: Pending Evaluation</span>
+          {evaluatedVendors.length === 0 ? (
+            <p className="text-xs text-slate-400 italic">Pending analysis.</p>
+          ) : (
+            <div className="space-y-2 text-xs">
+              {evaluatedVendors.map((v: any) => {
+                const hasFailures = v.mandatory_failures && v.mandatory_failures.length > 0;
+                const hasRisks = v.risk_findings && v.risk_findings.length > 0;
+
+                if (!hasFailures && !hasRisks) {
+                  return (
+                    <div key={v.vendor_id} className="p-3 rounded-lg bg-emerald-50/50 border border-emerald-200 text-emerald-900 flex items-center justify-between">
+                      <span className="font-semibold">{v.vendor_name}</span>
+                      <span className="text-[11px] text-emerald-800 flex items-center">
+                        <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-emerald-600" />
+                        No critical mandatory or commercial risk flags identified
+                      </span>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={v.vendor_id} className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+                    <span className="font-bold text-slate-900">{v.vendor_name}</span>
+                    {hasFailures && (
+                      <div className="text-red-800 text-[11px]">
+                        <strong>Mandatory Gap:</strong> {v.mandatory_failures.join(', ')}
+                      </div>
+                    )}
+                    {hasRisks && (
+                      <div className="text-amber-800 text-[11px]">
+                        <strong>Risk Observations:</strong> {v.risk_findings.map((rf: any) => rf.title || rf.description).join('; ')}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-            <p className="text-[11px] text-amber-800 leading-relaxed">
-              Final vendor selection and award execution require verified proposal analysis. When complete, final scoring matrices and audit-proof decision logs will be appended here.
+          )}
+        </div>
+
+        {/* SECTION 8: Human Review Summary */}
+        <div className="space-y-3">
+          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
+            8. Human Review & Grounded Evidence Verification
+          </h2>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-800">Verification Governance Status</span>
+              <span className="font-mono text-emerald-800 font-bold">
+                {reviewSummary ? `${reviewSummary.accepted_count} Accepted / ${reviewSummary.total_findings} Total` : 'Pending Review'}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Every extraction finding is validated by human procurement officers on physical PDF page canvases before final award consideration.
             </p>
           </div>
+        </div>
+
+        {/* SECTION 9: Audit Summary */}
+        <div className="space-y-3">
+          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
+            9. Audit Trail & Provenance Summary
+          </h2>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-800">Total Recorded Audit Events</span>
+              <span className="font-mono text-slate-900 font-bold">{auditEvents.length} Events</span>
+            </div>
+            <div className="text-[11px] text-slate-500 font-mono">
+              Latest Event: {auditEvents.length > 0 ? `${auditEvents[0].type} by ${auditEvents[0].actor} at ${new Date(auditEvents[0].timestamp).toLocaleString()}` : 'No audit activity available'}
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION 10: Decision Governance Sign-off */}
+        <div className="space-y-4 pt-2">
+          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
+            10. Official Procurement Decision & Governance Sign-Off
+          </h2>
+
+          {decision ? (
+            <div className="p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-xs text-emerald-950 space-y-2">
+              <div className="font-bold flex items-center space-x-2 text-sm">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                <span>Award Executed: {decision.selected_vendor_name}</span>
+              </div>
+              <p className="text-[11px] text-slate-700 italic bg-white p-2.5 rounded border border-emerald-200">
+                "{decision.comment}"
+              </p>
+              <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono pt-1">
+                <span>Sign-off: {decision.reviewer}</span>
+                <span>Finalized Date: {new Date(decision.finalized_at).toLocaleString()}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/50 text-xs text-amber-900 space-y-1">
+              <div className="font-bold flex items-center space-x-1.5">
+                <ShieldCheck className="h-4 w-4 text-amber-800" />
+                <span>Decision Status: Pending Final Award Sign-Off</span>
+              </div>
+              <p className="text-[11px] text-amber-800 leading-relaxed">
+                Procurement officers must review evaluated submissions and execute formal award sign-off in the Reports workspace.
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-200 text-xs text-slate-500 font-mono">
             <div>

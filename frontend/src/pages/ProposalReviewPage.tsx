@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   FileText,
   ArrowLeft,
   ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { StatusBadge } from '../components/StatusBadge';
@@ -13,6 +14,7 @@ import { FindingInspector } from '../components/FindingInspector';
 import { ClarificationRequestModal } from '../components/ClarificationRequestModal';
 import { useProcurement } from '../context/ProcurementContext';
 import { ProposalFinding, EvidenceReference } from '../types';
+import { reviewApiService } from '../services/reviewService';
 
 export const ProposalReviewPage: React.FC = () => {
   const { projectId, proposalId } = useParams<{
@@ -26,9 +28,44 @@ export const ProposalReviewPage: React.FC = () => {
   const proposal = proposalId ? getProposalById(proposalId) : undefined;
   const requirements = projectId ? getRequirements(projectId) : [];
 
-  const [activeFinding] = useState<ProposalFinding | null>(null);
-  const [activeEvidence] = useState<EvidenceReference | null>(null);
+  // Live Findings & Review State
+  const [findings, setFindings] = useState<ProposalFinding[]>([]);
+  const [activeFinding, setActiveFinding] = useState<ProposalFinding | null>(null);
+  const [activeEvidence, setActiveEvidence] = useState<EvidenceReference | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [isLoadingFindings, setIsLoadingFindings] = useState<boolean>(true);
+  const [isSubmittingAction, setIsSubmittingAction] = useState<boolean>(false);
   const [isClarificationModalOpen, setIsClarificationModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Load Real Findings from Backend API
+  const loadFindings = useCallback(async () => {
+    if (!proposalId) return;
+    try {
+      setIsLoadingFindings(true);
+      setErrorMessage(null);
+      const data = await reviewApiService.getFindings(proposalId);
+      setFindings(data);
+      if (data.length > 0) {
+        setActiveFinding(data[0]);
+        if (data[0].evidenceReferences && data[0].evidenceReferences.length > 0) {
+          setActiveEvidence(data[0].evidenceReferences[0]);
+          if (data[0].evidenceReferences[0].pageNumber) {
+            setCurrentPage(data[0].evidenceReferences[0].pageNumber);
+          }
+        }
+      }
+    } catch (err: any) {
+      console.warn('[Review Findings Notice]', err);
+      // Findings will remain empty if not yet extracted
+    } finally {
+      setIsLoadingFindings(false);
+    }
+  }, [proposalId]);
+
+  useEffect(() => {
+    loadFindings();
+  }, [loadFindings]);
 
   if (!project || !proposal) {
     return (
@@ -36,7 +73,7 @@ export const ProposalReviewPage: React.FC = () => {
         <FileText className="mx-auto h-12 w-12 text-slate-400 mb-3" />
         <h3 className="text-base font-bold text-slate-900">Proposal Not Found</h3>
         <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto">
-          The requested proposal does not exist in local session storage.
+          The requested proposal does not exist or has not been staged in this workspace.
         </p>
         <div className="mt-6">
           <Link
@@ -51,17 +88,115 @@ export const ProposalReviewPage: React.FC = () => {
     );
   }
 
-  const handleClarificationSubmit = (question: string, requirementId?: string, context?: string) => {
-    // Stage clarification request
-    console.info('Clarification submitted:', { question, requirementId, context });
+  // Handle Finding Selection & Page Navigation
+  const handleSelectFinding = (finding: ProposalFinding) => {
+    setActiveFinding(finding);
+    const firstEv = finding.evidenceReferences?.[0] || null;
+    setActiveEvidence(firstEv);
+    if (firstEv?.pageNumber) {
+      setCurrentPage(firstEv.pageNumber);
+    }
+  };
+
+  // Handle Review Action (Accept)
+  const handleAcceptFinding = async (findingId: string, comment?: string) => {
+    try {
+      setIsSubmittingAction(true);
+      setErrorMessage(null);
+      await reviewApiService.submitReview(proposal.id, findingId, 'accept', 'lead_procurement_officer', comment);
+      // Update local finding state
+      setFindings((prev) =>
+        prev.map((f) =>
+          f.id === findingId
+            ? { ...f, status: 'accepted', reviewedBy: 'lead_procurement_officer', reviewNotes: comment, reviewedAt: new Date().toISOString() }
+            : f
+        )
+      );
+      if (activeFinding?.id === findingId) {
+        setActiveFinding((prev) =>
+          prev ? { ...prev, status: 'accepted', reviewedBy: 'lead_procurement_officer', reviewNotes: comment, reviewedAt: new Date().toISOString() } : null
+        );
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to persist review decision.');
+    } finally {
+      setIsSubmittingAction(false);
+    }
+  };
+
+  // Handle Review Action (Reject)
+  const handleRejectFinding = async (findingId: string, comment?: string) => {
+    try {
+      setIsSubmittingAction(true);
+      setErrorMessage(null);
+      await reviewApiService.submitReview(proposal.id, findingId, 'reject', 'lead_procurement_officer', comment);
+      // Update local finding state
+      setFindings((prev) =>
+        prev.map((f) =>
+          f.id === findingId
+            ? { ...f, status: 'rejected', reviewedBy: 'lead_procurement_officer', reviewNotes: comment, reviewedAt: new Date().toISOString() }
+            : f
+        )
+      );
+      if (activeFinding?.id === findingId) {
+        setActiveFinding((prev) =>
+          prev ? { ...prev, status: 'rejected', reviewedBy: 'lead_procurement_officer', reviewNotes: comment, reviewedAt: new Date().toISOString() } : null
+        );
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to persist review decision.');
+    } finally {
+      setIsSubmittingAction(false);
+    }
+  };
+
+  // Handle Clarification Submit
+  const handleClarificationSubmit = async (question: string, requirementId?: string, context?: string) => {
+    try {
+      setIsSubmittingAction(true);
+      setErrorMessage(null);
+
+      await reviewApiService.submitClarification(proposal.id, {
+        proposalId: proposal.id,
+        vendorId: proposal.vendorId,
+        vendorName: proposal.vendorName,
+        requirementId: requirementId || activeFinding?.requirementId,
+        findingId: activeFinding?.id,
+        question,
+        additionalContext: context,
+        status: 'draft',
+        createdAt: new Date().toISOString(),
+      });
+
+      if (activeFinding) {
+        // Also record clarification_requested review action
+        await reviewApiService.submitReview(proposal.id, activeFinding.id, 'request_clarification', 'lead_procurement_officer', question);
+        setFindings((prev) =>
+          prev.map((f) =>
+            f.id === activeFinding.id
+              ? { ...f, status: 'clarification_requested', reviewedBy: 'lead_procurement_officer', reviewNotes: question }
+              : f
+          )
+        );
+        setActiveFinding((prev) =>
+          prev ? { ...prev, status: 'clarification_requested', reviewedBy: 'lead_procurement_officer', reviewNotes: question } : null
+        );
+      }
+
+      setIsClarificationModalOpen(false);
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to draft clarification request.');
+    } finally {
+      setIsSubmittingAction(false);
+    }
   };
 
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="Proposal Review"
-        subtitle={`Review extracted findings against source evidence for ${proposal.vendorName} (${proposal.fileName})`}
+        title="Proposal Review Workspace"
+        subtitle={`Audit extracted proposal facts against physical PDF pages for ${proposal.vendorName} (${proposal.fileName})`}
         breadcrumbs={[
           { label: 'Dashboard', path: '/dashboard' },
           { label: 'Procurement Projects', path: '/procurement' },
@@ -73,7 +208,7 @@ export const ProposalReviewPage: React.FC = () => {
           },
           { label: 'Human Review' },
         ]}
-        badge={<StatusBadge label="review-required" />}
+        badge={<StatusBadge label={isLoadingFindings ? 'in_progress' : (findings.length > 0 ? 'review-required' : 'completed')} />}
         actions={
           <div className="flex items-center space-x-3">
             <span className="hidden sm:inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
@@ -91,17 +226,41 @@ export const ProposalReviewPage: React.FC = () => {
         }
       />
 
+      {/* Error Alert */}
+      {errorMessage && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 text-xs text-rose-800 flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <AlertTriangle className="h-4 w-4 text-rose-600 flex-shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+          <button
+            onClick={() => setErrorMessage(null)}
+            className="underline font-semibold hover:text-rose-950 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Three-Panel Review Interface */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-h-[620px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-h-[640px]">
         {/* Left Panel: Document Navigation (3 Cols) */}
         <div className="lg:col-span-3 h-full">
-          <DocumentPageNavigator proposal={proposal} />
+          <DocumentPageNavigator
+            proposal={proposal}
+            currentPage={currentPage}
+            totalPages={proposal.pageCount || 1}
+            findings={findings}
+            onPageSelect={(page) => setCurrentPage(page)}
+          />
         </div>
 
-        {/* Center Panel: Document Evidence Viewer (5 Cols) */}
+        {/* Center Panel: Real PDF Canvas Viewer (5 Cols) */}
         <div className="lg:col-span-5 h-full">
           <EvidenceDocumentViewer
             proposal={proposal}
+            currentPage={currentPage}
+            onPageChange={(page) => setCurrentPage(page)}
             activeEvidence={activeEvidence}
           />
         </div>
@@ -109,9 +268,14 @@ export const ProposalReviewPage: React.FC = () => {
         {/* Right Panel: Finding / Review Inspector (4 Cols) */}
         <div className="lg:col-span-4 h-full">
           <FindingInspector
-            finding={activeFinding}
+            findings={findings}
+            activeFinding={activeFinding}
             activeEvidence={activeEvidence}
+            onSelectFinding={handleSelectFinding}
+            onAccept={handleAcceptFinding}
+            onReject={handleRejectFinding}
             onRequestClarification={() => setIsClarificationModalOpen(true)}
+            isSubmittingAction={isSubmittingAction}
           />
         </div>
       </div>
