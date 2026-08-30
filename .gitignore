@@ -155,3 +155,4 @@ backend/storage/
 # Preserve .gitkeep files across repository
 !.gitkeep
 
+.neon
