@@ -6,6 +6,7 @@ layout segmentation, bounding box word capture, and tabular matrix extraction.
 
 import io
 import time
+import uuid
 import hashlib
 from pathlib import Path
 from typing import BinaryIO, Union, Optional
