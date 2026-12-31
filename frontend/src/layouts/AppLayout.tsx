@@ -9,8 +9,14 @@ export const AppLayout: React.FC<{ children?: React.ReactNode }> = ({ children }
   const getPageMeta = (pathname: string) => {
     if (pathname === '/' || pathname === '/dashboard') {
       return {
-        title: 'Executive Procurement Dashboard',
-        subtitle: 'Real-time overview of procurement operations, evaluations, and platform health',
+        title: 'Home',
+        subtitle: 'Your pending procurement work',
+      };
+    }
+    if (pathname.startsWith('/rfqs')) {
+      return {
+        title: 'Enquiries (RFQ)',
+        subtitle: 'Create, send, compare and approve',
       };
     }
     if (pathname === '/procurement') {
@@ -40,7 +46,7 @@ export const AppLayout: React.FC<{ children?: React.ReactNode }> = ({ children }
     if (pathname === '/settings') {
       return {
         title: 'Platform Governance & Settings',
-        subtitle: 'Role-based access, API connections, and scoring weights',
+        subtitle: 'Scoring weights for PDF proposal review',
       };
     }
     return {

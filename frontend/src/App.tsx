@@ -1,4 +1,11 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { LoginPage } from './pages/LoginPage';
+import { RfqListPage } from './pages/RfqListPage';
+import { RfqCreatePage } from './pages/RfqCreatePage';
+import { RfqDetailPage } from './pages/RfqDetailPage';
+import { DocumentPage } from './pages/DocumentPage';
+import { SupplierQuotePage } from './pages/SupplierQuotePage';
 import { AppLayout } from './layouts/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProcurementListPage } from './pages/ProcurementListPage';
@@ -18,12 +25,33 @@ import { GlobalAnalyticsPage } from './pages/GlobalAnalyticsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ProcurementProvider } from './context/ProcurementContext';
 
-export function App() {
+/** Officer screens. Data is only loaded once someone is logged in. */
+function OfficerArea() {
+  const { officer, checking } = useAuth();
+  if (checking) return <p className="p-8 text-sm text-slate-500">Loading…</p>;
+  if (!officer) return <Navigate to="/login" replace />;
   return (
     <ProcurementProvider>
+      <AppLayout />
+    </ProcurementProvider>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route element={<AppLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/quote/:token" element={<SupplierQuotePage />} />
+
+          <Route element={<OfficerArea />}>
+            <Route path="/rfqs" element={<RfqListPage />} />
+            <Route path="/rfqs/new" element={<RfqCreatePage />} />
+            <Route path="/rfqs/:rfqId" element={<RfqDetailPage />} />
+            <Route path="/rfqs/:rfqId/documents/:kind" element={<DocumentPage />} />
+            <Route path="/rfqs/:rfqId/documents/:kind/:supplierId" element={<DocumentPage />} />
+
             {/* 1. Dashboard Route */}
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardPage />} />
@@ -75,7 +103,7 @@ export function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-    </ProcurementProvider>
+    </AuthProvider>
   );
 }
 

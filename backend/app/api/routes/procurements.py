@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.core.context import current_actor
 from app.db.session import get_db
 from app.models.procurement import ProcurementProject
 from app.models.proposal import Proposal
@@ -287,7 +288,7 @@ def finalize_procurement_decision(
         "selected_vendor_id": str(vendor.id),
         "selected_vendor_name": vendor.name,
         "comment": decision_in.comment,
-        "reviewer": decision_in.reviewer,
+        "reviewer": (current_actor.get() or decision_in.reviewer),
         "finalized_at": finalized_timestamp.isoformat(),
     }
 
@@ -301,7 +302,7 @@ def finalize_procurement_decision(
         db=db,
         project_id=project.id,
         event_type="decision_finalized",
-        actor_id=decision_in.reviewer,
+        actor_id=(current_actor.get() or decision_in.reviewer),
         entity_type="project",
         entity_id=project.id,
         description=f"Awarded contract to vendor '{vendor.name}'. Justification: {decision_in.comment}",
@@ -314,7 +315,7 @@ def finalize_procurement_decision(
         selected_vendor_id=vendor.id,
         selected_vendor_name=vendor.name,
         comment=decision_in.comment,
-        reviewer=decision_in.reviewer,
+        reviewer=(current_actor.get() or decision_in.reviewer),
         finalized_at=finalized_timestamp,
     )
 

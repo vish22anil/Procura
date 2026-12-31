@@ -23,6 +23,7 @@ from app.intelligence.document.clauses.patterns import (
     FACT_RULES_PAYMENT,
     FACT_RULES_WARRANTY,
     FACT_RULES_SUPPORT,
+    FACT_RULES_CERTIFICATION,
     FACT_RULES_RENEWAL,
     FACT_RULES_TERMINATION,
 )
@@ -361,6 +362,27 @@ class FactExtractor:
                     )
                 except (ValueError, TypeError):
                     continue
+
+        # Quality certifications
+        for rule_id, pattern in FACT_RULES_CERTIFICATION:
+            for match in pattern.finditer(text):
+                raw_str = match.group("name")
+                facts.append(
+                    ExtractedFactModel(
+                        id=uuid.uuid4(),
+                        clause_id=clause.id,
+                        proposal_id=clause.proposal_id,
+                        document_page_id=clause.document_page_id,
+                        fact_type="certification",
+                        normalized_value={"name": " ".join(raw_str.upper().split())},
+                        raw_value=raw_str,
+                        confidence=0.95,
+                        rule_id=rule_id,
+                        evidence_reference=cls._build_fact_evidence(
+                            clause=clause, raw_match=raw_str, rule_id=rule_id, text_blocks=text_blocks
+                        ),
+                    )
+                )
 
         # G. Support Hours Extraction
         for rule_id, pattern in FACT_RULES_SUPPORT:

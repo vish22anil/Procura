@@ -49,6 +49,16 @@ class RequirementMatcher:
                 category=requirement.category,
             )
 
+        # Criteria saved on a requirement arrive as text
+        numeric_fields = (
+            "sla", "response_time", "price", "implementation_duration", "contract_duration", "warranty_duration"
+        )
+        if field in numeric_fields and isinstance(target_val, str):
+            try:
+                target_val = float(target_val.replace(",", ""))
+            except ValueError:
+                return cls._match_generic_text(requirement, proposal_id, vendor_id, facts, clauses or [])
+
         # 2. Match based on field type
         if field == "sla":
             return cls._match_sla(requirement, proposal_id, vendor_id, facts, target_val)
@@ -66,6 +76,8 @@ class RequirementMatcher:
             return cls._match_support_hours(requirement, proposal_id, vendor_id, facts, str(target_val))
         elif field == "compliance":
             return cls._match_compliance(requirement, proposal_id, vendor_id, facts, clauses or [], str(target_val))
+        elif field == "certification":
+            return cls._match_certification(requirement, proposal_id, vendor_id, facts, str(target_val))
         elif field == "payment_term":
             return cls._match_payment_terms(requirement, proposal_id, vendor_id, facts, target_val)
         else:
@@ -145,6 +157,37 @@ class RequirementMatcher:
             target_value=f">= {target_val}%",
             source_fact_id=best_fact.id,
             evidence_reference=best_fact.evidence_reference,
+        )
+
+    @classmethod
+    def _match_certification(
+        cls,
+        req: Requirement,
+        prop_id: uuid.UUID,
+        vendor_id: uuid.UUID,
+        facts: List[ProcurementFact],
+        target_val: str,
+    ) -> RequirementMatchResult:
+        wanted = "".join(target_val.upper().split())
+        found = [f for f in facts if f.fact_type == "certification"]
+        match = next(
+            (f for f in found if "".join((f.normalized_value or {}).get("name", "").split()) == wanted), None
+        )
+        # A certificate that is not mentioned stays unknown, so a person checks it.
+        return RequirementMatchResult(
+            requirement_id=req.id,
+            requirement_name=req.name,
+            requirement_category=req.category or "Compliance",
+            importance=req.importance,
+            proposal_id=prop_id,
+            vendor_id=vendor_id,
+            status=MatchStatus.MEETS if match else MatchStatus.UNKNOWN,
+            score=1.0 if match else 0.0,
+            reason=f"The proposal mentions {target_val}." if match else f"{target_val} was not found in the proposal.",
+            extracted_value=match.raw_value if match else None,
+            target_value=target_val,
+            source_fact_id=match.id if match else None,
+            evidence_reference=match.evidence_reference if match else None,
         )
 
     @classmethod
@@ -336,6 +379,9 @@ class RequirementMatcher:
                 reason="No implementation or deployment timeline was extracted from proposal.",
                 target_value=f"<= {target_days} days",
             )
+
+        if target_unit:
+            target_days = Normalizer.normalize_duration_to_days(float(target_days), target_unit) or target_days
 
         fact = impl_facts[0]
         norm = fact.normalized_value or {}

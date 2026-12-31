@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.main import app as fastapi_app
 from app.models.base import Base
 from app.db.session import get_db
+from app.api.deps import require_officer
 
 
 # In-memory SQLite test database with StaticPool for thread-safe test isolation
@@ -65,6 +66,7 @@ def api_client(db_session: Session) -> Generator[TestClient, None, None]:
             pass
 
     fastapi_app.dependency_overrides[get_db] = override_get_db
+    fastapi_app.dependency_overrides[require_officer] = lambda: None
     with TestClient(fastapi_app) as test_client:
         yield test_client
     fastapi_app.dependency_overrides.clear()

@@ -9,6 +9,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from sqlalchemy.orm import Session
 
+from pathlib import Path
+
+from app.intelligence.document import ocr
+from app.services import proposal_files
 from app.models.proposal import Proposal
 from app.models.document_page import DocumentPage
 from app.intelligence.document.models import Document
@@ -39,6 +43,8 @@ class DocumentIngestionService:
         if not proposal:
             raise ValueError(f"Proposal with ID '{proposal_id}' was not found.")
 
+        proposal_files.restore_if_missing(db, proposal)
+
         # 1. Update status to 'processing' and emit audit event
         proposal.processing_status = "processing"
         proposal.processing_started_at = datetime.now(timezone.utc)
@@ -68,6 +74,16 @@ class DocumentIngestionService:
                 document_id=proposal.id,
             )
 
+            # Scanned quotations have no text layer, so run OCR and read the result
+            used_ocr = False
+            if doc.status == "ocr_required":
+                searchable = ocr.make_searchable(Path(proposal.stored_filename))
+                if searchable:
+                    doc = DocumentIngestor.ingest_bytes(
+                        searchable, filename=proposal.original_filename, document_id=proposal.id
+                    )
+                    used_ocr = True
+
             # 3. Clean up any existing pages for idempotent re-runs
             db.query(DocumentPage).filter(DocumentPage.proposal_id == proposal.id).delete()
 
@@ -95,7 +111,7 @@ class DocumentIngestionService:
             proposal.page_count = doc.page_count
             proposal.extracted_text_length = doc.total_characters
             proposal.processing_completed_at = doc.processing_completed_at
-            proposal.extraction_method = "pypdf+pdfplumber"
+            proposal.extraction_method = "ocr+pdfplumber" if used_ocr else "pypdf+pdfplumber"
             proposal.document_metadata = doc.metadata.model_dump()
             proposal.processing_status = doc.status  # 'extracted' or 'ocr_required'
             proposal.processing_error = None

@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     APP_HOST: str = "0.0.0.0"
     APP_PORT: int = 8000
 
+    # Authentication
+    SECRET_KEY: str = ""
+    TOKEN_HOURS: int = 12
+
     # CORS configuration
     CORS_ORIGINS: Union[List[str], str] = [
         "http://localhost:3000",
@@ -31,8 +35,13 @@ class Settings(BaseSettings):
             return [str(i) for i in v]
         return []
 
+    # If set, this code is needed to create the first officer account
+    SETUP_CODE: str = ""
+    # Folder with the built frontend, when one server hosts both
+    FRONTEND_DIR: str = ""
+
     # Database Configuration (Optional during foundation phase)
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/procura_db"
+    DATABASE_URL: str = "sqlite:///./procura.db"
 
     model_config = SettingsConfigDict(
         env_file=".env",

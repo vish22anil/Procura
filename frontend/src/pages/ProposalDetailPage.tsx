@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   FileText,
@@ -23,7 +23,11 @@ export const ProposalDetailPage: React.FC = () => {
     proposalId: string;
   }>();
 
-  const { getProject, getProposalById } = useProcurement();
+  const { getProject, getProposalById, loadProjectWorkspace } = useProcurement();
+
+  useEffect(() => {
+    if (projectId) loadProjectWorkspace(projectId);
+  }, [projectId, loadProjectWorkspace]);
 
   const project = projectId ? getProject(projectId) : undefined;
   const proposal = proposalId ? getProposalById(proposalId) : undefined;

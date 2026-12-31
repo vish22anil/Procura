@@ -14,8 +14,11 @@ import {
 import { Proposal, EvidenceReference } from '../types';
 import { EvidenceHighlightOverlay } from './EvidenceHighlightOverlay';
 
-// Configure pdfjs worker to reliable CDN version matching installed pdfjs-dist
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
+import { API_BASE_URL, authHeaders } from '../services/api';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
+
+// Served with the app, so PDF viewing also works on networks that block public CDNs
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 interface EvidenceDocumentViewerProps {
   proposal: Proposal;
@@ -52,9 +55,10 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
       setIsLoadingPdf(true);
       setError(null);
 
-      const documentUrl = `/api/v1/proposals/${proposal.id}/document`;
+      const documentUrl = `${API_BASE_URL}/proposals/${proposal.id}/document`;
       const loadingTask = pdfjsLib.getDocument({
         url: documentUrl,
+        httpHeaders: authHeaders(),
         withCredentials: false,
       });
 

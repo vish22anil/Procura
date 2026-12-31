@@ -1,4 +1,4 @@
-import { apiFetch } from './api';
+import { apiFetch, apiDownload } from './api';
 import {
   AuditEvent,
   AuditEventType,
@@ -50,23 +50,14 @@ export const reportApiService = {
   },
 
   async exportAuditTrail(projectId: string, format: 'csv' | 'json'): Promise<void> {
-    const url = `/api/v1/procurements/${projectId}/audit/export?format=${format}`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `audit_trail_${projectId}.${format}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    await apiDownload(
+      `/procurements/${projectId}/audit/export?format=${format}`,
+      `audit_trail_${projectId}.${format}`
+    );
   },
 
   async exportProjectData(projectId: string): Promise<void> {
-    const url = `/api/v1/procurements/${projectId}/export`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `procurement_project_${projectId}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    await apiDownload(`/procurements/${projectId}/export`, `procurement_project_${projectId}.json`);
   },
 
   async requestExport(

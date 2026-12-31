@@ -14,6 +14,10 @@ from app.models.audit import AuditEvent
 from app.models.requirement_evaluation import RequirementEvaluation
 from app.models.vendor_evaluation import VendorEvaluation
 from app.models.risk_finding import RiskFinding
+from app.models.proposal_file import ProposalFile
+from app.models.user import User
+from app.models.setting import ScoringSetting
+from app.models.rfq import Rfq, RfqSupplier, Quotation, PurchaseOrder
 
 __all__ = [
     "Base",
@@ -33,4 +37,11 @@ __all__ = [
     "RequirementEvaluation",
     "VendorEvaluation",
     "RiskFinding",
+    "ProposalFile",
+    "User",
+    "ScoringSetting",
+    "Rfq",
+    "RfqSupplier",
+    "Quotation",
+    "PurchaseOrder",
 ]

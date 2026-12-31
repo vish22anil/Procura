@@ -200,6 +200,14 @@ FACT_RULES_SUPPORT = [
     ),
 ]
 
+# Quality certifications common in manufacturing and automotive supply
+FACT_RULES_CERTIFICATION = [
+    (
+        "RULE-CERT-001",
+        re.compile(r"\b(?P<name>IATF\s*16949|ISO\s*9001|ISO\s*14001|ISO\s*45001)\b", re.IGNORECASE),
+    ),
+]
+
 # H. Renewal Patterns
 FACT_RULES_RENEWAL = [
     (

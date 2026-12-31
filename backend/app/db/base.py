@@ -15,3 +15,7 @@ from app.models.audit import AuditEvent  # noqa: F401
 from app.models.requirement_evaluation import RequirementEvaluation  # noqa: F401
 from app.models.vendor_evaluation import VendorEvaluation  # noqa: F401
 from app.models.risk_finding import RiskFinding  # noqa: F401
+from app.models.user import User  # noqa: F401
+from app.models.setting import ScoringSetting  # noqa: F401
+from app.models.rfq import Rfq, RfqSupplier, Quotation, PurchaseOrder  # noqa: F401
+from app.models.proposal_file import ProposalFile  # noqa: F401

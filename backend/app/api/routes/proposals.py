@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.proposal import Proposal
 from app.schemas.proposal import ProposalCreate, ProposalResponse
+from app.services import proposal_files
 from app.services.project_service import ProjectService
 from app.services.vendor_service import VendorService
 from app.services.proposal_service import ProposalService
@@ -114,6 +115,7 @@ async def upload_proposal(
     )
 
     proposal = ProposalService.register_proposal(db=db, proposal_in=proposal_in)
+    proposal_files.keep_copy(db, proposal, content)
 
     # 7. Automatically execute document ingestion, clause segmentation & fact extraction
     processed_proposal = ProposalProcessingService.process_proposal_pipeline(
@@ -209,6 +211,7 @@ def get_proposal_document(
         )
 
     # Verify physical file existence
+    proposal_files.restore_if_missing(db, proposal)
     file_path = Path(proposal.stored_filename)
     if not file_path.exists():
         try:
@@ -247,6 +250,7 @@ def get_direct_proposal_document(
             detail=f"Proposal with ID '{proposal_id}' was not found.",
         )
 
+    proposal_files.restore_if_missing(db, proposal)
     file_path = Path(proposal.stored_filename)
     if not file_path.exists():
         try:

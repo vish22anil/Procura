@@ -8,6 +8,7 @@ import {
   BarChart3,
   Settings,
   ShieldCheck,
+  Send,
 } from 'lucide-react';
 import { ConnectionStatus } from './ConnectionStatus';
 
@@ -23,8 +24,9 @@ export const Sidebar: React.FC = () => {
   const location = useLocation();
 
   const navigationItems: NavigationItem[] = [
-    { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { id: 'projects', label: 'Procurement Projects', path: '/procurement', icon: FolderKanban },
+    { id: 'dashboard', label: 'Home', path: '/dashboard', icon: LayoutDashboard },
+    { id: 'rfqs', label: 'Enquiries (RFQ)', path: '/rfqs', icon: Send },
+    { id: 'projects', label: 'PDF Proposal Review', path: '/procurement', icon: FolderKanban },
     { id: 'vendors', label: 'Suppliers', path: '/vendors', icon: Building2 },
     { id: 'proposals', label: 'Proposals', path: '/proposals', icon: FileSpreadsheet },
     { id: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChart3 },

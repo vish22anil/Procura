@@ -4,7 +4,32 @@
  */
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? '/api/v1' : 'http://127.0.0.1:8000/api/v1');
+
+const TOKEN_KEY = 'procura_token';
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (token: string | null) =>
+  token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY);
+export const authHeaders = (): Record<string, string> => {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+/** Downloads a protected file and saves it with the given name. */
+export async function apiDownload(endpoint: string, filename: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers: authHeaders() });
+  if (!response.ok) {
+    throw new ApiError(response.status, response.statusText, 'Download failed. Please try again.');
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export class ApiError extends Error {
   constructor(
@@ -29,6 +54,8 @@ export async function apiFetch<T>(
 
   const headers = new Headers(options.headers || {});
   
+  Object.entries(authHeaders()).forEach(([key, value]) => headers.set(key, value));
+
   // Only set Content-Type to JSON if body is NOT FormData
   if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -54,7 +81,9 @@ export async function apiFetch<T>(
         if (errorDetail?.detail) {
           userFriendlyMessage = typeof errorDetail.detail === 'string'
             ? errorDetail.detail
-            : JSON.stringify(errorDetail.detail);
+            : errorDetail.detail
+                .map((d: { msg: string }) => d.msg.replace(/^Value error, /, ''))
+                .join(' ');
         }
       } catch {
         // Fallback status mappings
@@ -65,6 +94,12 @@ export async function apiFetch<T>(
         } else if (response.status >= 500) {
           userFriendlyMessage = 'Procura encountered an unexpected server error.';
         }
+      }
+
+      // An expired session sends the officer back to the login screen
+      if (response.status === 401 && getToken() && !endpoint.startsWith('/auth/')) {
+        setToken(null);
+        window.location.assign('/login');
       }
 
       throw new ApiError(

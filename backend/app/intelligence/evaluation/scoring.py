@@ -46,6 +46,8 @@ class ScoringEngine:
         proposal_id,
         matches: List[RequirementMatchResult],
         risks: List[RiskFindingModel],
+        weights: tuple = (0.45, 0.40, 0.15),
+        min_coverage: float = 50.0,
     ) -> VendorEvaluationModel:
         """
         Aggregates requirement matches and risk findings into a complete vendor scorecard.
@@ -85,9 +87,9 @@ class ScoringEngine:
         coverage_pct = round((evaluated_weight / total_weight * 100.0), 2) if total_weight > 0 else 0.0
 
         # 4. Composite Overall Score
-        # Weighting: 45% Technical, 40% Commercial, 15% Risk
+        # Weights are (technical, commercial, risk) from Settings
         overall_score = round(
-            (tech_dim.score * 0.45) + (comm_dim.score * 0.40) + (risk_dim.score * 0.15),
+            (tech_dim.score * weights[0]) + (comm_dim.score * weights[1]) + (risk_dim.score * weights[2]),
             2,
         )
 
@@ -100,7 +102,7 @@ class ScoringEngine:
             ranking_eligible = False
             decision_rec = "disqualified"
             status = "ineligible"
-        elif coverage_pct < 50.0:
+        elif coverage_pct < min_coverage:
             ranking_eligible = False
             decision_rec = "requires_human_review"
             status = "requires_human_review"

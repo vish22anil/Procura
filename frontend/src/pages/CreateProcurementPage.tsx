@@ -4,7 +4,7 @@ import { Info, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { FormField } from '../components/FormField';
 import { useProcurement } from '../context/ProcurementContext';
-import { ProcurementCategory, Currency } from '../types';
+import { ProcurementCategory, Currency, PROCUREMENT_CATEGORIES } from '../types';
 
 export const CreateProcurementPage: React.FC = () => {
   const navigate = useNavigate();
@@ -12,9 +12,9 @@ export const CreateProcurementPage: React.FC = () => {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<ProcurementCategory>('IT & Software');
+  const [category, setCategory] = useState<ProcurementCategory>('Raw Materials');
   const [budget, setBudget] = useState('');
-  const [currency, setCurrency] = useState<Currency>('USD');
+  const [currency, setCurrency] = useState<Currency>('INR');
   const [deadline, setDeadline] = useState('');
   const [evaluationObjective, setEvaluationObjective] = useState('');
 
@@ -22,15 +22,7 @@ export const CreateProcurementPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  const categories: ProcurementCategory[] = [
-    'IT & Software',
-    'Infrastructure',
-    'Professional Services',
-    'Equipment',
-    'Marketing',
-    'Logistics',
-    'Other',
-  ];
+  const categories = PROCUREMENT_CATEGORIES;
 
   const currencies: Currency[] = ['USD', 'INR', 'EUR', 'GBP'];
 

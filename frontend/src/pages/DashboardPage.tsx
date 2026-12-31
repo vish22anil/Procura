@@ -1,112 +1,56 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { WelcomeBanner } from '../components/WelcomeBanner';
-import { DashboardStats } from '../components/DashboardStats';
-import { RecentProjectsPlaceholder } from '../components/RecentProjectsPlaceholder';
-import {
-  FileSpreadsheet,
-  BarChart3,
-  ShieldCheck,
-  Award,
-  ArrowRight,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { rfqService } from '../services/rfqService';
+import { Task } from '../types';
+
+const STYLES: Record<Task['kind'], { label: string; className: string }> = {
+  approve: { label: 'Needs your decision', className: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  overdue: { label: 'Overdue', className: 'bg-red-50 text-red-800 border-red-200' },
+  waiting: { label: 'Waiting for suppliers', className: 'bg-amber-50 text-amber-800 border-amber-200' },
+};
 
 export const DashboardPage: React.FC = () => {
+  const { officer } = useAuth();
+  const [tasks, setTasks] = useState<Task[] | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    rfqService.tasks().then(setTasks).catch((e) => setError(e.message));
+  }, []);
+
   return (
-    <div className="space-y-8">
-      {/* 1. Welcome Section */}
-      <WelcomeBanner />
-
-      {/* 2. Pipeline Stat Cards */}
-      <DashboardStats />
-
-      {/* 3. Recent Projects & Sourcing Events */}
-      <RecentProjectsPlaceholder />
-
-      {/* 4. Platform Intelligence Capabilities */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="h-5 w-5 text-emerald-800" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              Procurement Intelligence Capabilities
-            </h3>
-          </div>
-          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-            Production Ready
-          </span>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold">Hello, {officer?.name}</h2>
+          <p className="text-sm text-slate-500">Here is what needs your attention.</p>
         </div>
+        <Link to="/rfqs/new" className="btn-primary">
+          <Plus className="h-4 w-4" /> New enquiry (RFQ)
+        </Link>
+      </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          {/* Module 1 */}
-          <Link
-            to="/proposals"
-            className="rounded-lg border border-slate-200 hover:border-emerald-300 bg-slate-50/50 hover:bg-emerald-50/20 p-4 transition-all group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="h-8 w-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
-                <FileSpreadsheet className="h-4 w-4" />
-              </div>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-emerald-700 transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-950">1. Proposal Ingestion</h4>
-            <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-              Real PDF streaming, SHA-256 integrity checksums, and layout text extraction.
-            </p>
-          </Link>
-
-          {/* Module 2 */}
-          <Link
-            to="/analytics"
-            className="rounded-lg border border-slate-200 hover:border-emerald-300 bg-slate-50/50 hover:bg-emerald-50/20 p-4 transition-all group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="h-8 w-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center">
-                <BarChart3 className="h-4 w-4" />
-              </div>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-emerald-700 transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-950">2. Deterministic Scoring</h4>
-            <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-              Multi-criteria comparison matrix (Tech 45%, Commercial 40%, Risk 15%).
-            </p>
-          </Link>
-
-          {/* Module 3 */}
-          <Link
-            to="/vendors"
-            className="rounded-lg border border-slate-200 hover:border-emerald-300 bg-slate-50/50 hover:bg-emerald-50/20 p-4 transition-all group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="h-8 w-8 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-emerald-700 transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-950">3. Human-in-the-Loop</h4>
-            <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-              Real PDF canvas citation overlays, bounding boxes, and Accept / Reject actions.
-            </p>
-          </Link>
-
-          {/* Module 4 */}
-          <Link
-            to="/procurement"
-            className="rounded-lg border border-slate-200 hover:border-emerald-300 bg-slate-50/50 hover:bg-emerald-50/20 p-4 transition-all group"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="h-8 w-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
-                <Award className="h-4 w-4" />
-              </div>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-emerald-700 transition-transform group-hover:translate-x-0.5" />
-            </div>
-            <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-950">4. Award Governance</h4>
-            <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-              Official contract award sign-off, printable decision briefs, and RFC 4180 audit trails.
-            </p>
-          </Link>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {tasks?.length === 0 && (
+        <div className="card text-sm text-slate-500">
+          Nothing is pending. Create an enquiry to ask your suppliers for quotations.
         </div>
+      )}
+      <div className="space-y-3">
+        {tasks?.map((task) => (
+          <Link key={task.rfq_id} to={`/rfqs/${task.rfq_id}`} className="card flex items-center gap-4 hover:border-emerald-400">
+            <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${STYLES[task.kind].className}`}>
+              {STYLES[task.kind].label}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold">{task.title}</div>
+              <div className="text-xs text-slate-500">{task.number} · {task.text}</div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-slate-400" />
+          </Link>
+        ))}
       </div>
     </div>
   );

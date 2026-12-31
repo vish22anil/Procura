@@ -92,7 +92,10 @@ export const ProcurementProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const props = await proposalApiService.getProposals(projectId);
       setProposals((prev) => [
         ...prev.filter((p) => p.projectId !== projectId),
-        ...props,
+        ...props.map((p) => ({
+          ...p,
+          vendorName: vens.find((v) => v.id === p.vendorId)?.name ?? p.vendorName,
+        })),
       ]);
 
       // 4. Fetch audit events

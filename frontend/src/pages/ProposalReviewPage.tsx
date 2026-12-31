@@ -22,7 +22,12 @@ export const ProposalReviewPage: React.FC = () => {
     proposalId: string;
   }>();
 
-  const { getProject, getProposalById, getRequirements } = useProcurement();
+  const { getProject, getProposalById, getRequirements, loadProjectWorkspace } = useProcurement();
+
+  // Needed when the page is opened directly or from the global proposal list
+  useEffect(() => {
+    if (projectId) loadProjectWorkspace(projectId);
+  }, [projectId, loadProjectWorkspace]);
 
   const project = projectId ? getProject(projectId) : undefined;
   const proposal = proposalId ? getProposalById(proposalId) : undefined;

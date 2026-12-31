@@ -14,6 +14,7 @@ export function normalizeProposal(raw: any, vendorNameFallback?: string): Propos
     processingStatus: raw.processing_status || raw.processingStatus || 'uploaded',
     notes: raw.notes,
     checksum: raw.checksum_sha256 || raw.checksum,
+    pageCount: raw.page_count ?? undefined,
   };
 }
 

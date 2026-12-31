@@ -10,6 +10,7 @@ from app.db.session import get_db
 from app.models.audit import AuditEvent
 from app.schemas.audit import AuditEventResponse
 from app.services.project_service import ProjectService
+from app.services.audit_service import AuditService
 
 router = APIRouter()
 
@@ -124,3 +125,10 @@ def export_project_audit_trail(
         media_type="text/csv",
         headers={"Content-Disposition": f"attachment; filename=audit_trail_{project_id}.csv"},
     )
+
+
+@router.get("/procurements/{project_id}/audit/verify", summary="Check the audit hash chain")
+def verify_audit_chain(project_id: uuid.UUID, db: Session = Depends(get_db)):
+    if not ProjectService.get_project(db=db, project_id=project_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found.")
+    return AuditService.verify_chain(db, project_id)

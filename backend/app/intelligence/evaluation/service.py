@@ -9,6 +9,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 
+from app.models.setting import ScoringSetting
 from app.intelligence.evaluation.matcher import RequirementMatcher
 from app.intelligence.evaluation.risk_engine import RiskEngine
 from app.intelligence.evaluation.scoring import ScoringEngine
@@ -30,6 +31,16 @@ from app.models.requirement_evaluation import RequirementEvaluation
 from app.models.vendor_evaluation import VendorEvaluation
 from app.models.risk_finding import RiskFinding
 from app.services.audit_service import AuditService
+
+
+def scoring_options(db: Session) -> dict:
+    saved = db.get(ScoringSetting, 1)
+    if not saved:
+        return {}
+    return {
+        "weights": (saved.technical_weight / 100, saved.commercial_weight / 100, saved.risk_weight / 100),
+        "min_coverage": float(saved.min_coverage),
+    }
 
 
 class EvaluationService:
@@ -116,6 +127,7 @@ class EvaluationService:
 
             # Calculate vendor scorecard
             scorecard = ScoringEngine.calculate_vendor_scorecard(
+                **scoring_options(db),
                 project_id=project_id,
                 vendor_id=vendor.id,
                 vendor_name=vendor.name,

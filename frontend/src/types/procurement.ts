@@ -1,11 +1,17 @@
-export type ProcurementCategory =
-  | 'IT & Software'
-  | 'Infrastructure'
-  | 'Professional Services'
-  | 'Equipment'
-  | 'Marketing'
-  | 'Logistics'
-  | 'Other';
+export const PROCUREMENT_CATEGORIES = [
+  'Raw Materials',
+  'Machine Parts',
+  'Automotive Components',
+  'Tooling & Dies',
+  'Machinery & Equipment',
+  'Maintenance (MRO)',
+  'Packaging',
+  'Logistics',
+  'IT & Software',
+  'Other',
+] as const;
+
+export type ProcurementCategory = (typeof PROCUREMENT_CATEGORIES)[number];
 
 export type Currency = 'INR' | 'USD' | 'EUR' | 'GBP';
 

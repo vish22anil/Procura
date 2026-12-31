@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from typing import Optional, Any
-from sqlalchemy import String, Text, DateTime, ForeignKey, JSON, Uuid
+from sqlalchemy import String, Text, DateTime, ForeignKey, JSON, Uuid, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base, utc_now
 
@@ -54,6 +54,11 @@ class AuditEvent(Base):
         nullable=False,
         index=True,
     )
+
+    # Hash chain: each entry includes the hash of the one before it.
+    sequence: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    previous_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    entry_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
 
     # Relationships
     project: Mapped["ProcurementProject"] = relationship(

@@ -1,7 +1,7 @@
 # Procura — Enterprise AI Procurement Intelligence Platform
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
-[![Backend Tests](https://img.shields.io/badge/pytest-67%20passed%20(100%25)-brightgreen.svg)]()
+[![Backend Tests](https://img.shields.io/badge/pytest-74%20passed-brightgreen.svg)]()
 [![Frontend TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20errors-blue.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -14,6 +14,20 @@
 **Procura** is an enterprise procurement intelligence platform that transforms unstructured vendor proposals and RFQs into structured, verifiable, and auditable procurement intelligence.
 
 Procura enforces strict **evidence grounding**: every extracted price, SLA metric, and compliance claim is tied directly to source document coordinates, rendered on a high-fidelity PDF canvas, verified by human officers, and recorded in a tamper-evident audit log before an official contract award can be finalized.
+
+Built for factories, industrial units and automotive suppliers. The officer stays in charge: Procura collects and lines up the information, and a person makes every decision.
+
+### Enquiry to purchase order
+
+1. Create an enquiry (RFQ) with items, dates, terms and required certifications.
+2. Send each supplier their private link. They need no account.
+3. The supplier fills in prices, accepts the NDA, signs on screen and submits.
+4. Compare quotations side by side. Differences from your terms are pointed out.
+5. Choose a supplier, record why, and print the purchase order.
+
+The on-screen signature records intent and a tamper check. It is not an Aadhaar eSign or a certificate-based digital signature.
+
+**First run:** open the app and create the officer account. Set `SECRET_KEY` and `CORS_ORIGINS` before deploying.
 
 ---
 
@@ -141,7 +155,7 @@ graph TD
 - **Backend**: FastAPI, Python 3.11+, SQLAlchemy 2.x, Alembic, Pydantic v2, PyPDF, PDFPlumber, Pytest, HTTPX.
 - **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, `pdfjs-dist`, Lucide Icons, Axios.
 - **Storage & Database**: PostgreSQL 16 (production) with automatic SQLite zero-dependency local fallback.
-- **Quality & Verification**: 67 automated backend tests (100% pass rate) + TypeScript strict mode (0 build errors).
+- **Quality & Verification**: 74 automated backend tests (100% pass rate) + TypeScript strict mode (0 build errors).
 
 ---
 
@@ -188,7 +202,7 @@ npm install
 # Start Vite development server
 npm run dev
 ```
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:5173` in your browser.
 
 ---
 
@@ -219,7 +233,7 @@ This seeds:
 ```bash
 pytest backend/tests -v
 ```
-*Expected: 67 passed in ~5 seconds.*
+*Expected: 74 passed in ~5 seconds.*
 
 ### Frontend Production Build Validation
 ```bash
@@ -231,7 +245,7 @@ npm run build --prefix frontend
 
 ## 9. Hackathon Demo Walkthrough Path
 
-1. **Dashboard**: Navigate to `http://localhost:3000` — view active projects and system health.
+1. **Dashboard**: Navigate to `http://localhost:5173` — view active projects and system health.
 2. **Project Workspace**: Open *"Enterprise Cloud & Cybersecurity Modernization"*.
 3. **Requirements & Criteria**: Inspect mandatory benchmarks (99.99% SLA, SOC 2 Type II).
 4. **Suppliers & Proposals**: View staged proposals; click *"Upload Proposal"* to upload any real vendor PDF.
@@ -241,3 +255,12 @@ npm run build --prefix frontend
 8. **Export Center**: Click *"Export Project Data (JSON)"* or *"Export Audit Trail (CSV)"* to download verifiable records.
 9. **Final Decision Sign-Off**: Click *"Finalize Decision"* $\rightarrow$ select Apex Cloud $\rightarrow$ input award justification $\rightarrow$ sign off $\rightarrow$ project transitions to *"awarded"* status and emits immutable `decision_finalized` audit event.
 10. **Print Preview**: Click *"Print Executive Brief"* for printable 10-section decision package.
+
+## Free hosting (Render + Neon)
+
+1. Create a free Postgres project on Neon and copy its connection string.
+2. On Render choose New, then Blueprint, and pick this repository. Paste the connection string as `DATABASE_URL`.
+3. After the first deploy, copy `SETUP_CODE` from the service's Environment tab and use it to create your officer account.
+
+Things to know about the free plans: the site sleeps after 15 minutes without visitors and takes about a minute to wake. Uploaded PDFs are stored in the database, so they survive restarts. Scanned PDFs are read with OCR, which is slow on the free instance.
+
