@@ -12,13 +12,13 @@ export const AuditTrailTimeline: React.FC<AuditTrailTimelineProps> = ({ events =
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center space-x-2.5">
-          <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200/60">
+          <div className="h-8 w-8 rounded-lg bg-procura-50 text-procura-800 flex items-center justify-center border border-procura-200/60">
             <History className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Audit Trail & Provenance</h3>
+            <h3 className="text-sm font-bold text-slate-900">History of actions</h3>
             <p className="text-xs text-slate-500">
-              Cryptographically timestamped action logs for regulatory compliance and procurement auditing
+              Who did what, and when
             </p>
           </div>
         </div>
@@ -42,7 +42,7 @@ export const AuditTrailTimeline: React.FC<AuditTrailTimelineProps> = ({ events =
           {events.map((evt) => (
             <div key={evt.id} className="relative group text-xs">
               {/* Dot */}
-              <div className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-700 shadow-xs" />
+              <div className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-procura-400 shadow-xs" />
 
               <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1.5">
                 <div className="flex items-center justify-between text-slate-500 text-[11px]">
@@ -65,11 +65,11 @@ export const AuditTrailTimeline: React.FC<AuditTrailTimelineProps> = ({ events =
       {/* Provenance Foundation Notice */}
       <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 space-y-1">
         <div className="font-semibold text-slate-800 flex items-center space-x-1.5">
-          <ShieldCheck className="h-4 w-4 text-emerald-800" />
-          <span>Audit Provenance Model:</span>
+          <ShieldCheck className="h-4 w-4 text-procura-800" />
+          <span>What is saved</span>
         </div>
         <p className="text-[11px] text-slate-500 leading-relaxed">
-          Every evaluation finding links to an immutable audit record containing: <strong>Actor ID</strong>, <strong>ISO 8601 Timestamp</strong>, <strong>Source Document ID</strong>, <strong>Page & Bounding Box</strong>, and <strong>Deterministic Rule Hash</strong>.
+          Each entry saves the person, the time and what changed. If someone edits an old entry, "Verify audit log" will show it.
         </p>
       </div>
     </div>

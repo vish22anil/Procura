@@ -216,3 +216,44 @@ def test_vendor_ranking_and_tie_preservation():
     assert ranked[1].rank == 1
     # v3 is ineligible -> rank None
     assert ranked[2].rank is None
+
+
+@pytest.mark.parametrize(
+    "category, commercial",
+    [
+        ("Pricing & Commercial Terms", True),
+        ("Commercial Pricing", True),
+        ("payment_terms", True),
+        ("Technical Compliance", False),
+        ("SLA & Availability", False),
+        ("Security & Data Governance", False),
+        ("Delivery & Milestones", False),
+        ("Support & Maintenance", False),
+        ("Other", False),
+    ],
+)
+def test_requirement_categories_count_towards_the_right_score(category, commercial):
+    vendor_id, prop_id = uuid.uuid4(), uuid.uuid4()
+    scorecard = ScoringEngine.calculate_vendor_scorecard(
+        project_id=uuid.uuid4(),
+        vendor_id=vendor_id,
+        vendor_name="Vendor Alpha",
+        proposal_id=prop_id,
+        matches=[
+            RequirementMatchResult(
+                requirement_id=uuid.uuid4(),
+                requirement_name="Req 1",
+                requirement_category=category,
+                importance="High",
+                proposal_id=prop_id,
+                vendor_id=vendor_id,
+                status=MatchStatus.MEETS,
+                score=1.0,
+                reason="Meets",
+            )
+        ],
+        risks=[],
+    )
+
+    assert scorecard.commercial_score == (100.0 if commercial else 0.0)
+    assert scorecard.technical_score == (0.0 if commercial else 100.0)

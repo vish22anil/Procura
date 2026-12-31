@@ -81,7 +81,7 @@ export const CreateProcurementPage: React.FC = () => {
       {/* Page Header */}
       <PageHeader
         title="Create Procurement Project"
-        subtitle="Define project scope, category, and evaluation objectives for multi-vendor sourcing."
+        subtitle="Say what you need to buy and how you will choose the supplier."
         breadcrumbs={[
           { label: 'Dashboard', path: '/dashboard' },
           { label: 'Procurement Projects', path: '/procurement' },
@@ -99,15 +99,15 @@ export const CreateProcurementPage: React.FC = () => {
       />
 
       {/* Backend Integration Active Notice */}
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-xs text-emerald-900 shadow-xs">
+      <div className="rounded-xl border border-procura-200 bg-procura-50/50 p-4 text-xs text-procura-900 shadow-xs">
         <div className="flex items-start space-x-3">
-          <Info className="h-5 w-5 text-emerald-700 flex-shrink-0 mt-0.5" />
+          <Info className="h-5 w-5 text-procura-700 flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <div className="font-semibold text-emerald-950">
-              PostgreSQL Sourcing Persistence Active
+            <div className="font-semibold text-procura-950">
+              What happens next
             </div>
-            <p className="text-emerald-800 leading-relaxed">
-              New projects are initialized in the database, assigned a cryptographic UUID, and registered with a <code>procurement_created</code> audit provenance event.
+            <p className="text-procura-800 leading-relaxed">
+              After you save the project, add your requirements and suppliers, then upload their PDF proposals.
             </p>
           </div>
         </div>
@@ -138,11 +138,11 @@ export const CreateProcurementPage: React.FC = () => {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Enterprise Cloud Migration & Security Audit RFQ"
+            placeholder="e.g. CNC machine for brake disc line"
             className={`w-full rounded-lg border px-3.5 py-2 text-xs transition-colors focus:outline-hidden ${
               errors.name
                 ? 'border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-                : 'border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600'
+                : 'border-slate-300 focus:border-procura-600 focus:ring-1 focus:ring-procura-600'
             }`}
           />
         </FormField>
@@ -151,7 +151,7 @@ export const CreateProcurementPage: React.FC = () => {
         <FormField
           label="Description"
           id="project-description"
-          helperText="Brief summary of the business requirements and sourcing context."
+          helperText="A short summary of what you need and why."
         >
           <textarea
             id="project-description"
@@ -159,7 +159,7 @@ export const CreateProcurementPage: React.FC = () => {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe the scope of work, technical requirements, and target outcomes..."
-            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 transition-colors"
+            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 transition-colors"
           />
         </FormField>
 
@@ -175,7 +175,7 @@ export const CreateProcurementPage: React.FC = () => {
               id="project-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as ProcurementCategory)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 transition-colors cursor-pointer"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 transition-colors cursor-pointer"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -216,7 +216,7 @@ export const CreateProcurementPage: React.FC = () => {
                 className={`w-full rounded-lg border px-3.5 py-2 text-xs transition-colors focus:outline-hidden ${
                   errors.budget
                     ? 'border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-                    : 'border-slate-300 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600'
+                    : 'border-slate-300 focus:border-procura-600 focus:ring-1 focus:ring-procura-600'
                 }`}
               />
             </FormField>
@@ -228,7 +228,7 @@ export const CreateProcurementPage: React.FC = () => {
                 id="project-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as Currency)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 transition-colors cursor-pointer font-mono"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 transition-colors cursor-pointer font-mono"
               >
                 {currencies.map((curr) => (
                   <option key={curr} value={curr}>
@@ -251,7 +251,7 @@ export const CreateProcurementPage: React.FC = () => {
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 transition-colors"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 transition-colors"
           />
         </FormField>
 
@@ -259,15 +259,15 @@ export const CreateProcurementPage: React.FC = () => {
         <FormField
           label="Evaluation Objective"
           id="project-objective"
-          helperText="Key priorities (e.g., lowest total cost of ownership, SLA uptime, fast delivery timeline)."
+          helperText="Key priorities (e.g., lowest cost, machine uptime, fast delivery)."
         >
           <textarea
             id="project-objective"
             rows={2}
             value={evaluationObjective}
             onChange={(e) => setEvaluationObjective(e.target.value)}
-            placeholder="e.g. Optimize for 99.99% SLA reliability, SOC 2 compliance, and delivery within 90 days."
-            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 transition-colors"
+            placeholder="e.g. Certified supplier with 98% machine uptime and delivery within 90 days."
+            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 transition-colors"
           />
         </FormField>
 
@@ -283,9 +283,9 @@ export const CreateProcurementPage: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center space-x-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 text-xs shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center space-x-2 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold px-5 py-2.5 text-xs shadow-sm transition-colors cursor-pointer disabled:opacity-50"
           >
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-procura-700" />
             <span>{isSubmitting ? 'Creating Project...' : 'Create Procurement'}</span>
           </button>
         </div>

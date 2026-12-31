@@ -56,14 +56,14 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
     a.click();
     URL.revokeObjectURL(url);
 
-    setDownloadSuccess('Exported requirements matrix as CSV');
+    setDownloadSuccess('Requirements downloaded');
     setTimeout(() => setDownloadSuccess(null), 4000);
   };
 
   const handleExportAuditCsv = async () => {
     try {
       await reportApiService.exportAuditTrail(project.id, 'csv');
-      setDownloadSuccess('Exported immutable audit trail as CSV');
+      setDownloadSuccess('History downloaded');
       setTimeout(() => setDownloadSuccess(null), 4000);
     } catch {
       setDownloadSuccess('Audit export initiated');
@@ -74,7 +74,7 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
   const handleExportAuditJson = async () => {
     try {
       await reportApiService.exportAuditTrail(project.id, 'json');
-      setDownloadSuccess('Exported immutable audit trail as JSON');
+      setDownloadSuccess('History downloaded');
       setTimeout(() => setDownloadSuccess(null), 4000);
     } catch {
       setDownloadSuccess('Audit export initiated');
@@ -87,19 +87,19 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center space-x-2.5">
-          <div className="h-8 w-8 rounded-lg bg-emerald-900 text-white flex items-center justify-center shadow-xs">
-            <Download className="h-4 w-4 text-emerald-400" />
+          <div className="h-8 w-8 rounded-lg bg-procura-200 text-procura-900 flex items-center justify-center shadow-xs">
+            <Download className="h-4 w-4 text-procura-700" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Procurement Export Center</h3>
+            <h3 className="text-sm font-bold text-slate-900">Downloads</h3>
             <p className="text-xs text-slate-500">
-              Download decision packages, requirements matrices, and structured audit logs
+              Save reports, requirements and the history of actions
             </p>
           </div>
         </div>
 
-        <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md font-semibold">
-          5 Export Options Available
+        <span className="text-[11px] font-mono text-procura-800 bg-procura-50 border border-procura-200 px-2.5 py-1 rounded-md font-semibold">
+          5 downloads
         </span>
       </div>
 
@@ -124,9 +124,9 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
 
           <button
             onClick={() => navigate(`/procurement/${project.id}/reports/preview`)}
-            className="w-full inline-flex items-center justify-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold py-2 text-xs shadow-xs transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold py-2 text-xs shadow-xs transition-colors cursor-pointer"
           >
-            <Printer className="h-3.5 w-3.5 text-emerald-400" />
+            <Printer className="h-3.5 w-3.5 text-procura-700" />
             <span>Open PDF / Print View</span>
           </button>
         </div>
@@ -135,14 +135,14 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
         <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <div className="p-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <div className="p-2 rounded-lg bg-procura-50 text-procura-800 border border-procura-200">
                 <FileSpreadsheet className="h-5 w-5" />
               </div>
               <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded font-mono">
                 CSV
               </span>
             </div>
-            <h4 className="text-xs font-bold text-slate-900">Requirements Matrix (CSV)</h4>
+            <h4 className="text-xs font-bold text-slate-900">Requirements (CSV)</h4>
             <p className="text-[11px] text-slate-500 leading-relaxed">
               Flat tabular export of configured criteria, importance rankings, and descriptions for spreadsheets.
             </p>
@@ -196,7 +196,7 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
             </div>
             <h4 className="text-xs font-bold text-slate-900">Audit Trail (CSV)</h4>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Tabular export of chronological audit events, actor identifiers, timestamps, and entity references.
+              Every action with the person and time, for Excel.
             </p>
           </div>
 
@@ -220,7 +220,7 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
                 JSON
               </span>
             </div>
-            <h4 className="text-xs font-bold text-slate-900">Audit Provenance (JSON)</h4>
+            <h4 className="text-xs font-bold text-slate-900">History of actions (JSON)</h4>
             <p className="text-[11px] text-slate-500 leading-relaxed">
               Structured JSON audit trail preserving nested metadata, source document references, and review justifications.
             </p>
@@ -238,17 +238,17 @@ export const ExportCenterPanel: React.FC<ExportCenterPanelProps> = ({
 
       {/* Success Notification */}
       {downloadSuccess && (
-        <div className="flex items-center space-x-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+        <div className="flex items-center space-x-2 rounded-lg bg-procura-50 border border-procura-200 p-3 text-xs text-procura-800">
+          <CheckCircle2 className="h-4 w-4 text-procura-600 flex-shrink-0" />
           <span>{downloadSuccess}</span>
         </div>
       )}
 
       {/* Scope Notice */}
       <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-500 flex items-start space-x-2">
-        <Info className="h-4 w-4 text-emerald-800 flex-shrink-0 mt-0.5" />
+        <Info className="h-4 w-4 text-procura-800 flex-shrink-0 mt-0.5" />
         <p>
-          <strong>Governance Notice:</strong> Exported records reflect verified database state at the time of export. Tamper-evident checksums and actor IDs ensure forensic audit integrity.
+          <strong>Note:</strong> Downloads show the data as it is right now.
         </p>
       </div>
     </div>

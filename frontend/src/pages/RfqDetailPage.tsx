@@ -73,7 +73,7 @@ export const RfqDetailPage: React.FC = () => {
     ]),
     ['GST', (s) => `${s.quotation!.gst_percent}%`],
     ['Total with GST', (s) => (
-      <span className={s.quotation!.is_lowest ? 'font-bold text-emerald-800' : 'font-semibold'}>
+      <span className={s.quotation!.is_lowest ? 'font-bold text-procura-800' : 'font-semibold'}>
         {formatMoney(s.quotation!.total, rfq.currency)}
         {s.quotation!.is_lowest && ' · Lowest'}
       </span>
@@ -89,11 +89,11 @@ export const RfqDetailPage: React.FC = () => {
           {s.quotation!.flags.map((f) => <li key={f}>{f}</li>)}
         </ul>
       ) : (
-        <span className="text-emerald-800">Meets your terms</span>
+        <span className="text-procura-800">Meets your terms</span>
       )],
     ['Signed document', (s) => (
       <>
-        <Link className="text-emerald-800 underline" to={`/rfqs/${rfq.id}/documents/quotation/${s.id}`}>View</Link>
+        <Link className="text-procura-800 underline" to={`/rfqs/${rfq.id}/documents/quotation/${s.id}`}>View</Link>
         {!s.quotation!.unchanged && <div className="font-semibold text-red-700">Changed after signing</div>}
       </>
     )],
@@ -116,22 +116,22 @@ export const RfqDetailPage: React.FC = () => {
 
       <ol className="flex flex-wrap gap-2 text-xs">
         {STEPS.map((label, i) => (
-          <li key={label} className={`flex items-center gap-1 rounded-full border px-3 py-1 ${i <= step ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-slate-200 text-slate-400'}`}>
+          <li key={label} className={`flex items-center gap-1 rounded-full border px-3 py-1 ${i <= step ? 'border-procura-300 bg-procura-50 text-procura-900' : 'border-slate-200 text-slate-400'}`}>
             {i <= step && <Check className="h-3 w-3" />} {label}
           </li>
         ))}
       </ol>
 
-      {message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
+      {message && <p role="status" className="text-sm text-procura-800">{message}</p>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
       {rfq.purchase_order && (
-        <div className="card border-emerald-300 bg-emerald-50 text-sm">
+        <div className="card border-procura-300 bg-procura-50 text-sm">
           <p className="font-semibold">
             {rfq.purchase_order.number} approved for {rfq.suppliers.find((s) => s.id === rfq.purchase_order!.supplier_id)?.name}
           </p>
           <p className="text-slate-600">{rfq.purchase_order.justification} — {rfq.purchase_order.approved_by}</p>
-          <Link className="mt-2 inline-block text-emerald-800 underline" to={`/rfqs/${rfq.id}/documents/po`}>Open purchase order</Link>
+          <Link className="mt-2 inline-block text-procura-800 underline" to={`/rfqs/${rfq.id}/documents/po`}>Open purchase order</Link>
         </div>
       )}
 

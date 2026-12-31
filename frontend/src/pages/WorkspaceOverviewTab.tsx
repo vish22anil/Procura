@@ -27,7 +27,7 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
         {/* Project Scope & Description */}
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
           <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <Target className="h-4 w-4 text-emerald-700" />
+            <Target className="h-4 w-4 text-procura-700" />
             <span>Procurement Scope & Context</span>
           </div>
           <p className="text-xs text-slate-700 leading-relaxed">
@@ -42,7 +42,7 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
         {/* Evaluation Objectives */}
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
           <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-700" />
+            <ShieldCheck className="h-4 w-4 text-procura-700" />
             <span>Evaluation Criteria & Targets</span>
           </div>
           <p className="text-xs text-slate-700 leading-relaxed">
@@ -65,15 +65,15 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           {/* Step 1: Requirements */}
           <Link
             to={`/procurement/${project.id}/requirements`}
-            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+            className="group rounded-lg border border-procura-200 bg-procura-50/40 p-4 transition-all hover:bg-procura-50 hover:shadow-xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-emerald-800">
+              <span className="text-[11px] font-bold uppercase text-procura-800">
                 1. Requirements
               </span>
-              <ListChecks className="h-4 w-4 text-emerald-600" />
+              <ListChecks className="h-4 w-4 text-procura-600" />
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-procura-900">
               Define Criteria
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
@@ -84,15 +84,15 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           {/* Step 2: Vendors */}
           <Link
             to={`/procurement/${project.id}/vendors`}
-            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+            className="group rounded-lg border border-procura-200 bg-procura-50/40 p-4 transition-all hover:bg-procura-50 hover:shadow-xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-emerald-800">
+              <span className="text-[11px] font-bold uppercase text-procura-800">
                 2. Vendors
               </span>
-              <Building2 className="h-4 w-4 text-emerald-600" />
+              <Building2 className="h-4 w-4 text-procura-600" />
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-procura-900">
               Manage Suppliers
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
@@ -103,16 +103,16 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           {/* Step 3: Proposals */}
           <Link
             to={`/procurement/${project.id}/proposals`}
-            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+            className="group rounded-lg border border-procura-200 bg-procura-50/40 p-4 transition-all hover:bg-procura-50 hover:shadow-xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-emerald-800">
+              <span className="text-[11px] font-bold uppercase text-procura-800">
                 3. Proposals
               </span>
-              <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+              <FileSpreadsheet className="h-4 w-4 text-procura-600" />
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
-              Ingest Proposals
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-procura-900">
+              Upload Proposals
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
               {proposals.length} submissions uploaded
@@ -122,16 +122,16 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           {/* Step 4: Evaluation */}
           <Link
             to={`/procurement/${project.id}/evaluation`}
-            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+            className="group rounded-lg border border-procura-200 bg-procura-50/40 p-4 transition-all hover:bg-procura-50 hover:shadow-xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-emerald-800">
+              <span className="text-[11px] font-bold uppercase text-procura-800">
                 4. Evaluation
               </span>
-              <Cpu className="h-4 w-4 text-emerald-600" />
+              <Cpu className="h-4 w-4 text-procura-600" />
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
-              Audit Matrix
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-procura-900">
+              Compare Suppliers
             </div>
             <p className="mt-1 text-[11px] text-slate-500">
               Multi-vendor comparison
@@ -141,15 +141,15 @@ export const WorkspaceOverviewTab: React.FC<WorkspaceOverviewTabProps> = ({ proj
           {/* Step 5: Reports & Decision */}
           <Link
             to={`/procurement/${project.id}/reports`}
-            className="group rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 transition-all hover:bg-emerald-50 hover:shadow-xs"
+            className="group rounded-lg border border-procura-200 bg-procura-50/40 p-4 transition-all hover:bg-procura-50 hover:shadow-xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-emerald-800">
+              <span className="text-[11px] font-bold uppercase text-procura-800">
                 5. Reports & Export
               </span>
-              <FileText className="h-4 w-4 text-emerald-600" />
+              <FileText className="h-4 w-4 text-procura-600" />
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-emerald-900">
+            <div className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-procura-900">
               Executive Brief
             </div>
             <p className="mt-1 text-[11px] text-slate-500">

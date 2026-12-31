@@ -83,7 +83,7 @@ export const ProposalReviewPage: React.FC = () => {
         <div className="mt-6">
           <Link
             to={projectId ? `/procurement/${projectId}/proposals` : '/procurement'}
-            className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors"
+            className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 px-4 py-2 text-xs font-semibold text-procura-900 hover:bg-procura-300 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Proposals</span>
@@ -200,8 +200,8 @@ export const ProposalReviewPage: React.FC = () => {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="Proposal Review Workspace"
-        subtitle={`Audit extracted proposal facts against physical PDF pages for ${proposal.vendorName} (${proposal.fileName})`}
+        title="Check the values"
+        subtitle={`Compare each value with the PDF from ${proposal.vendorName}, then accept or reject it.`}
         breadcrumbs={[
           { label: 'Dashboard', path: '/dashboard' },
           { label: 'Procurement Projects', path: '/procurement' },
@@ -211,14 +211,14 @@ export const ProposalReviewPage: React.FC = () => {
             label: proposal.fileName,
             path: `/procurement/${project.id}/proposals/${proposal.id}`,
           },
-          { label: 'Human Review' },
+          { label: 'Check the values' },
         ]}
         badge={<StatusBadge label={isLoadingFindings ? 'in_progress' : (findings.length > 0 ? 'review-required' : 'completed')} />}
         actions={
           <div className="flex items-center space-x-3">
-            <span className="hidden sm:inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
-              <ShieldCheck className="h-3.5 w-3.5 mr-1 text-emerald-700" />
-              Human-in-the-Loop Active
+            <span className="hidden sm:inline-flex items-center text-xs font-semibold text-procura-800 bg-procura-50 border border-procura-200 px-2.5 py-1 rounded-md">
+              <ShieldCheck className="h-3.5 w-3.5 mr-1 text-procura-700" />
+              You make the final call
             </span>
             <Link
               to={`/procurement/${project.id}/proposals/${proposal.id}`}
@@ -247,10 +247,10 @@ export const ProposalReviewPage: React.FC = () => {
         </div>
       )}
 
-      {/* Three-Panel Review Interface */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-h-[640px]">
-        {/* Left Panel: Document Navigation (3 Cols) */}
-        <div className="lg:col-span-3 h-full">
+      {/* Page list on top, PDF and values side by side. Very wide screens fit all three in a row. */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Left Panel: Document Navigation */}
+        <div className="min-w-0 lg:col-span-12">
           <DocumentPageNavigator
             proposal={proposal}
             currentPage={currentPage}
@@ -260,8 +260,8 @@ export const ProposalReviewPage: React.FC = () => {
           />
         </div>
 
-        {/* Center Panel: Real PDF Canvas Viewer (5 Cols) */}
-        <div className="lg:col-span-5 h-full">
+        {/* Center Panel: PDF Viewer */}
+        <div className="min-w-0 lg:col-span-7">
           <EvidenceDocumentViewer
             proposal={proposal}
             currentPage={currentPage}
@@ -270,8 +270,8 @@ export const ProposalReviewPage: React.FC = () => {
           />
         </div>
 
-        {/* Right Panel: Finding / Review Inspector (4 Cols) */}
-        <div className="lg:col-span-4 h-full">
+        {/* Right Panel: Values to check */}
+        <div className="min-w-0 lg:col-span-5">
           <FindingInspector
             findings={findings}
             activeFinding={activeFinding}

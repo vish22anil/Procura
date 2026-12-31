@@ -82,7 +82,7 @@ export const VendorsPage: React.FC = () => {
             setApiError(null);
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Add Vendor</span>
@@ -101,7 +101,7 @@ export const VendorsPage: React.FC = () => {
                 setApiError(null);
                 setIsModalOpen(true);
               }}
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add First Vendor</span>
@@ -153,7 +153,7 @@ export const VendorsPage: React.FC = () => {
                           }
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center text-emerald-800 hover:text-emerald-950 font-medium underline underline-offset-2"
+                          className="inline-flex items-center text-procura-800 hover:text-procura-950 font-medium underline underline-offset-2"
                         >
                           <Globe className="h-3 w-3 mr-1 text-slate-400" />
                           <span>{vendor.website.replace(/^https?:\/\//, '')}</span>
@@ -192,8 +192,8 @@ export const VendorsPage: React.FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Register Participating Vendor"
-        subtitle="Add a vendor entity to track proposals, pricing schedules, and compliance."
+        title="Add Supplier"
+        subtitle="Add a supplier so you can upload and compare their proposal."
         maxWidth="lg"
       >
         <form onSubmit={handleAdd} className="space-y-4">
@@ -208,15 +208,15 @@ export const VendorsPage: React.FC = () => {
             id="ven-name"
             required
             error={errors.name}
-            helperText="Official legal entity or vendor trade name."
+            helperText="The company's registered or trade name."
           >
             <input
               id="ven-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. CloudScale Solutions Inc."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600"
+              placeholder="e.g. Sharma Steel Works Pvt Ltd"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600"
             />
           </FormField>
 
@@ -233,7 +233,7 @@ export const VendorsPage: React.FC = () => {
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 placeholder="sales@vendor.com"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 font-mono"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 font-mono"
               />
             </FormField>
 
@@ -248,7 +248,7 @@ export const VendorsPage: React.FC = () => {
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 placeholder="https://vendor.com"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600"
               />
             </FormField>
           </div>
@@ -264,7 +264,7 @@ export const VendorsPage: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Notes on supplier capabilities, geographic coverage, or previous engagements..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600"
             />
           </FormField>
 
@@ -279,9 +279,9 @@ export const VendorsPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 text-procura-700" />
               <span>{isSubmitting ? 'Saving...' : 'Save Vendor'}</span>
             </button>
           </div>

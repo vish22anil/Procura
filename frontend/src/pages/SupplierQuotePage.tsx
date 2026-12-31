@@ -68,7 +68,7 @@ export const SupplierQuotePage: React.FC = () => {
 
       {quotation ? (
         <>
-          <p role="status" className="card border-emerald-300 bg-emerald-50 text-sm print:hidden">
+          <p role="status" className="card border-procura-300 bg-procura-50 text-sm print:hidden">
             Your signed quotation has been sent. Keep a copy for your records.
           </p>
           <button className="btn-secondary print:hidden" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print or save as PDF</button>

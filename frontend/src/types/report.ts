@@ -1,3 +1,4 @@
+import type { VendorEvaluationModel } from './evaluation';
 export type ReportStatus =
   | 'draft'
   | 'ready'
@@ -67,7 +68,7 @@ export interface ExecutiveReportSummary {
   proposals_count: number;
   processed_proposals_count: number;
   evaluation_status: string;
-  vendors: any[];
+  vendors: VendorEvaluationModel[];
   review_summary: {
     total_findings: number;
     accepted_count: number;

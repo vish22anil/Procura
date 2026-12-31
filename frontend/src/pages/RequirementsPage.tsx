@@ -96,7 +96,7 @@ export const RequirementsPage: React.FC = () => {
             setApiError(null);
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Add Requirement</span>
@@ -115,7 +115,7 @@ export const RequirementsPage: React.FC = () => {
                 setApiError(null);
                 setIsModalOpen(true);
               }}
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add First Requirement</span>
@@ -195,8 +195,8 @@ export const RequirementsPage: React.FC = () => {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. 99.99% Guaranteed Monthly Service Uptime SLA"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600"
+              placeholder="e.g. IATF 16949 certificate"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600"
             />
           </FormField>
 
@@ -206,7 +206,7 @@ export const RequirementsPage: React.FC = () => {
                 id="req-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 cursor-pointer"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 cursor-pointer"
               >
                 {categoryOptions.map((c) => (
                   <option key={c} value={c}>
@@ -221,7 +221,7 @@ export const RequirementsPage: React.FC = () => {
                 id="req-importance"
                 value={importance}
                 onChange={(e) => setImportance(e.target.value as RequirementImportance)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 cursor-pointer font-medium"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 cursor-pointer font-medium"
               >
                 {importanceOptions.map((imp) => (
                   <option key={imp} value={imp}>
@@ -242,8 +242,8 @@ export const RequirementsPage: React.FC = () => {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Provide exact parameters (e.g. Penalty of 5% service credit per 1 hour of unexcused downtime)."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600"
+              placeholder="Say exactly what is needed, e.g. a valid certificate copy with the quotation."
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600"
             />
           </FormField>
 
@@ -258,9 +258,9 @@ export const RequirementsPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 text-procura-700" />
               <span>{isSubmitting ? 'Saving...' : 'Save Requirement'}</span>
             </button>
           </div>

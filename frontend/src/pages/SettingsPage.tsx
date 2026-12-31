@@ -52,8 +52,8 @@ export const SettingsPage: React.FC = () => {
           />
         </label>
       ))}
-      <p className={`text-sm ${total === 100 ? 'text-emerald-800' : 'text-red-700'}`}>Weights total: {total}%</p>
-      {message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
+      <p className={`text-sm ${total === 100 ? 'text-procura-800' : 'text-red-700'}`}>Weights total: {total}%</p>
+      {message && <p role="status" className="text-sm text-procura-800">{message}</p>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <button className="btn-primary" disabled={total !== 100}>Save</button>
     </form>

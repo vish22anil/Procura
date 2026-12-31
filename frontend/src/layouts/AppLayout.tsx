@@ -22,36 +22,36 @@ export const AppLayout: React.FC<{ children?: React.ReactNode }> = ({ children }
     if (pathname === '/procurement') {
       return {
         title: 'Procurement Projects',
-        subtitle: 'Manage sourcing initiatives, evaluate proposals, and track procurement decisions',
+        subtitle: 'Compare supplier PDFs and track decisions',
       };
     }
     if (pathname === '/procurement/new') {
       return {
         title: 'New Procurement Project',
-        subtitle: 'Configure scope, category, and evaluation objectives',
+        subtitle: 'What you need and how you will choose',
       };
     }
     if (pathname.includes('/reports/preview')) {
       return {
-        title: 'Executive Report Preview',
-        subtitle: 'Printable executive brief and audit provenance sign-off',
+        title: 'Report Preview',
+        subtitle: 'Print or save the decision report',
       };
     }
     if (pathname.startsWith('/procurement/')) {
       return {
-        title: 'Procurement Workspace',
-        subtitle: 'Project configuration, criteria, and vendor management',
+        title: 'Project',
+        subtitle: 'Requirements, suppliers and proposals',
       };
     }
     if (pathname === '/settings') {
       return {
-        title: 'Platform Governance & Settings',
+        title: 'Settings',
         subtitle: 'Scoring weights for PDF proposal review',
       };
     }
     return {
-      title: 'Procura Enterprise',
-      subtitle: 'Procurement Intelligence Platform',
+      title: 'Procura',
+      subtitle: 'Procurement assistant for factories',
     };
   };
 

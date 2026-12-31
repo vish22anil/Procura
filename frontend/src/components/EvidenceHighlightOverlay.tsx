@@ -19,8 +19,8 @@ export const EvidenceHighlightOverlay: React.FC<EvidenceHighlightOverlayProps> =
 
   if (!bbox) {
     return (
-      <div className="absolute top-4 right-4 bg-slate-900/90 text-white text-[10px] font-mono px-3 py-1.5 rounded-md shadow-md border border-slate-700 flex items-center space-x-1.5 pointer-events-auto">
-        <HelpCircle className="h-3.5 w-3.5 text-amber-400" />
+      <div className="absolute top-4 right-4 bg-white/95 text-slate-700 text-[10px] font-mono px-3 py-1.5 rounded-md shadow-md border border-slate-200 flex items-center space-x-1.5 pointer-events-auto">
+        <HelpCircle className="h-3.5 w-3.5 text-amber-600" />
         <span>Location coordinates unavailable</span>
       </div>
     );
@@ -57,7 +57,7 @@ export const EvidenceHighlightOverlay: React.FC<EvidenceHighlightOverlayProps> =
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">
       <div
-        className="absolute border-2 border-emerald-500 bg-emerald-500/20 rounded shadow-md pointer-events-auto transition-all animate-pulse"
+        className="absolute border-2 border-procura-500 bg-procura-500/20 rounded shadow-md pointer-events-auto transition-all animate-pulse"
         style={{
           left: `${Math.max(0, leftPx)}px`,
           top: `${Math.max(0, topPx)}px`,
@@ -65,11 +65,11 @@ export const EvidenceHighlightOverlay: React.FC<EvidenceHighlightOverlayProps> =
           height: `${Math.min(canvasHeight, heightPx)}px`,
         }}
       >
-        <div className="absolute -top-6 left-0 bg-emerald-950 text-white font-mono text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center space-x-1 whitespace-nowrap">
-          <ShieldCheck className="h-2.5 w-2.5 text-emerald-400" />
-          <span>Grounded Citation (Page {evidence.pageNumber || '—'})</span>
+        <div className="absolute -top-6 left-0 bg-procura-200 text-procura-900 font-mono text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center space-x-1 whitespace-nowrap">
+          <ShieldCheck className="h-2.5 w-2.5 text-procura-700" />
+          <span>Found here (Page {evidence.pageNumber || '—'})</span>
           {evidence.confidence !== undefined && (
-            <span className="text-emerald-300">
+            <span className="text-procura-700">
               ({Math.round(evidence.confidence * 100)}%)
             </span>
           )}

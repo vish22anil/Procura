@@ -38,7 +38,7 @@ export const Modal: React.FC<ModalProps> = ({
   }[maxWidth];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/40 backdrop-blur-xs p-4 overflow-y-auto">
       <div
         className={`w-full ${maxWidthClass} rounded-xl bg-white p-6 shadow-2xl border border-slate-200 transition-all duration-200`}
         role="dialog"

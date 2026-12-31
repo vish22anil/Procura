@@ -7,12 +7,15 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
+import { percent, useScoringWeights } from '../hooks/useScoringWeights';
+import { formatBudget } from '../services/rfqService';
 import { useProcurement } from '../context/ProcurementContext';
 import { formatBytes } from '../components/FileDropzone';
 import { ExecutiveReportSummary, AuditEvent } from '../types';
 import { reportApiService } from '../services/reportService';
 
 export const ReportPreviewPage: React.FC = () => {
+  const weights = useScoringWeights();
   const { projectId } = useParams<{ projectId: string }>();
   const { getProject, getRequirements, getVendors, getProposals } = useProcurement();
 
@@ -46,7 +49,7 @@ export const ReportPreviewPage: React.FC = () => {
     return (
       <div className="p-12 text-center">
         <p className="text-slate-500">Project not found.</p>
-        <Link to="/procurement" className="text-emerald-800 underline text-xs mt-2 block">
+        <Link to="/procurement" className="text-procura-800 underline text-xs mt-2 block">
           Back to Projects
         </Link>
       </div>
@@ -80,9 +83,9 @@ export const ReportPreviewPage: React.FC = () => {
           </span>
           <button
             onClick={handlePrint}
-            className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white px-4 py-2 text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 px-4 py-2 text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
-            <Printer className="h-4 w-4 text-emerald-400" />
+            <Printer className="h-4 w-4 text-procura-700" />
             <span>Print / Save as PDF</span>
           </button>
         </div>
@@ -91,13 +94,13 @@ export const ReportPreviewPage: React.FC = () => {
       {/* Printable Report Document Surface */}
       <div className="bg-white border border-slate-200 shadow-md rounded-2xl p-8 sm:p-12 text-slate-800 space-y-8 print:border-none print:shadow-none print:p-0">
         {/* Document Header with Procura Branding */}
-        <div className="border-b-2 border-emerald-900 pb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="border-b-2 border-procura-900 pb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2">
-              <div className="h-8 w-8 rounded-lg bg-emerald-900 text-white flex items-center justify-center font-bold text-sm">
+              <div className="h-8 w-8 rounded-lg bg-procura-200 text-procura-900 flex items-center justify-center font-bold text-sm">
                 P
               </div>
-              <span className="text-base font-black tracking-tight text-emerald-950 uppercase font-mono">
+              <span className="text-base font-black tracking-tight text-procura-950 uppercase font-mono">
                 PROCURA
               </span>
             </div>
@@ -105,7 +108,7 @@ export const ReportPreviewPage: React.FC = () => {
               Executive Procurement Decision Brief
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Verified Project Specification, Supplier Submissions, Multi-Criteria Evaluations & Audit Provenance
+              Project details, supplier proposals, scores and history of actions
             </p>
           </div>
 
@@ -116,7 +119,7 @@ export const ReportPreviewPage: React.FC = () => {
               Generated: {new Date().toLocaleDateString()}
             </div>
             <div>
-              <span className="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] uppercase font-bold px-2 py-0.5 rounded">
+              <span className="inline-block bg-procura-50 text-procura-800 border border-procura-200 text-[10px] uppercase font-bold px-2 py-0.5 rounded">
                 Verified Data
               </span>
             </div>
@@ -125,7 +128,7 @@ export const ReportPreviewPage: React.FC = () => {
 
         {/* SECTION 1: Procurement Metadata Overview */}
         <div className="space-y-3">
-          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
+          <h2 className="text-xs font-black uppercase tracking-wider text-procura-900 border-b border-slate-200 pb-1">
             1. Procurement Overview & Context
           </h2>
 
@@ -141,7 +144,7 @@ export const ReportPreviewPage: React.FC = () => {
             <div>
               <span className="text-slate-400 text-[11px] block">Budget Allocation</span>
               <span className="font-semibold text-slate-800 block mt-0.5 font-mono">
-                {project.budget ? `${project.currency} ${project.budget.toLocaleString()}` : 'Not specified'}
+                {project.budget ? formatBudget(project.budget, project.currency) : 'Not specified'}
               </span>
             </div>
             <div>
@@ -162,7 +165,7 @@ export const ReportPreviewPage: React.FC = () => {
         {/* SECTION 2: Requirements Scope */}
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-            <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900">
+            <h2 className="text-xs font-black uppercase tracking-wider text-procura-900">
               2. Evaluation Requirements & Criteria
             </h2>
             <span className="text-xs text-slate-500 font-mono">
@@ -205,8 +208,8 @@ export const ReportPreviewPage: React.FC = () => {
         {/* SECTION 3: Participating Suppliers */}
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-            <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900">
-              3. Participating Suppliers & Proposals
+            <h2 className="text-xs font-black uppercase tracking-wider text-procura-900">
+              3. Suppliers and proposals
             </h2>
             <span className="text-xs text-slate-500 font-mono">
               {vendors.length} Suppliers • {proposals.length} Uploaded
@@ -259,45 +262,45 @@ export const ReportPreviewPage: React.FC = () => {
 
         {/* SECTION 4: Proposal Ingestion & Extraction Status */}
         <div className="space-y-3">
-          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
-            4. Proposal Processing & Extraction Status
+          <h2 className="text-xs font-black uppercase tracking-wider text-procura-900 border-b border-slate-200 pb-1">
+            4. Reading the proposals
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="text-[10px] text-slate-400 block font-semibold uppercase">Ingestion Pipeline</span>
-              <span className="font-bold text-slate-900 mt-1 block">Deterministic Parsing</span>
-              <span className="text-[11px] text-slate-500 mt-0.5 block">Text blocks, tables & coordinates</span>
+              <span className="text-[10px] text-slate-400 block font-semibold uppercase">Reading the PDFs</span>
+              <span className="font-bold text-slate-900 mt-1 block">Text and tables read</span>
+              <span className="text-[11px] text-slate-500 mt-0.5 block">With their place on the page</span>
             </div>
             <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
               <span className="text-[10px] text-slate-400 block font-semibold uppercase">Extracted Facts</span>
-              <span className="font-bold text-emerald-900 mt-1 block">
-                {reviewSummary ? `${reviewSummary.total_findings} Grounded Findings` : 'Pending extraction'}
+              <span className="font-bold text-procura-900 mt-1 block">
+                {reviewSummary ? `${reviewSummary.total_findings} values found` : 'Pending extraction'}
               </span>
-              <span className="text-[11px] text-slate-500 mt-0.5 block">Pricing, SLAs, milestones</span>
+              <span className="text-[11px] text-slate-500 mt-0.5 block">Price, uptime, delivery and more</span>
             </div>
             <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="text-[10px] text-slate-400 block font-semibold uppercase">Integrity Verification</span>
-              <span className="font-bold text-emerald-800 mt-1 block">SHA-256 Checksummed</span>
-              <span className="text-[11px] text-slate-500 mt-0.5 block">Stored in local vault</span>
+              <span className="text-[10px] text-slate-400 block font-semibold uppercase">File check</span>
+              <span className="font-bold text-procura-800 mt-1 block">Fingerprint saved</span>
+              <span className="text-[11px] text-slate-500 mt-0.5 block">Shows if a file is changed later</span>
             </div>
           </div>
         </div>
 
         {/* SECTION 5: Evaluation Results & Weights */}
         <div className="space-y-3">
-          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
-            5. Multidimensional Evaluation Model
+          <h2 className="text-xs font-black uppercase tracking-wider text-procura-900 border-b border-slate-200 pb-1">
+            5. How suppliers are scored
           </h2>
           <p className="text-xs text-slate-600">
-            Proposals are evaluated across 3 standardized dimensions: Technical Fit (45% weight), Commercial Terms (40% weight), and Contractual Risk (15% weight) using deterministic rules.
+            Each proposal is scored in 3 areas: technical fit ({percent(weights?.technical_weight)}), commercial terms ({percent(weights?.commercial_weight)}) and contract risk ({percent(weights?.risk_weight)}). The same fixed rules apply to every supplier.
           </p>
         </div>
 
         {/* SECTION 6: Vendor Ranking & Score Breakdown */}
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-            <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900">
-              6. Vendor Rankings & Multi-Criteria Scorecards
+            <h2 className="text-xs font-black uppercase tracking-wider text-procura-900">
+              6. Supplier ranking and scores
             </h2>
             <span className="text-xs text-slate-500 font-mono">
               {evaluatedVendors.length} Evaluated Suppliers
@@ -306,7 +309,7 @@ export const ReportPreviewPage: React.FC = () => {
 
           {evaluatedVendors.length === 0 ? (
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500 italic">
-              Pending evaluation. Multi-criteria ranking will appear after executing the evaluation engine.
+              Pending evaluation. The ranking will appear after you compare the suppliers.
             </div>
           ) : (
             <div className="overflow-hidden rounded-lg border border-slate-200">
@@ -315,22 +318,22 @@ export const ReportPreviewPage: React.FC = () => {
                   <tr>
                     <th className="py-2.5 px-3 text-center">Rank</th>
                     <th className="py-2.5 px-4">Supplier</th>
-                    <th className="py-2.5 px-3 text-center font-mono">Technical (45%)</th>
-                    <th className="py-2.5 px-3 text-center font-mono">Commercial (40%)</th>
-                    <th className="py-2.5 px-3 text-center font-mono">Risk (15%)</th>
+                    <th className="py-2.5 px-3 text-center font-mono">Technical ({percent(weights?.technical_weight)})</th>
+                    <th className="py-2.5 px-3 text-center font-mono">Commercial ({percent(weights?.commercial_weight)})</th>
+                    <th className="py-2.5 px-3 text-center font-mono">Risk ({percent(weights?.risk_weight)})</th>
                     <th className="py-2.5 px-3 text-center font-mono">Overall Score</th>
                     <th className="py-2.5 px-3 text-center">Eligibility</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono">
-                  {evaluatedVendors.map((v: any, index: number) => {
-                    const rank = v.rank || index + 1;
-                    const isEligible = v.is_eligible !== false;
+                  {evaluatedVendors.map((v, index: number) => {
+                    const rank = v.rank;
+                    const isEligible = v.ranking_eligible;
 
                     return (
                       <tr key={v.vendor_id || index}>
                         <td className="py-2.5 px-3 text-center font-black">
-                          #{rank}
+                          {rank ? `#${rank}` : '—'}
                         </td>
                         <td className="py-2.5 px-4 font-sans font-semibold text-slate-900">
                           {v.vendor_name}
@@ -344,16 +347,16 @@ export const ReportPreviewPage: React.FC = () => {
                         <td className="py-2.5 px-3 text-center">
                           {v.risk_score !== undefined ? `${Math.round(v.risk_score)}/100` : '—'}
                         </td>
-                        <td className="py-2.5 px-3 text-center font-bold text-emerald-950">
-                          {v.composite_score !== undefined ? `${Math.round(v.composite_score)}/100` : '—'}
+                        <td className="py-2.5 px-3 text-center font-bold text-procura-950">
+                          {v.overall_score !== undefined ? `${Math.round(v.overall_score)}/100` : '—'}
                         </td>
                         <td className="py-2.5 px-3 text-center font-sans">
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                             isEligible
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              ? 'bg-procura-50 text-procura-800 border-procura-200'
                               : 'bg-red-50 text-red-800 border-red-200'
                           }`}>
-                            {isEligible ? 'Eligible' : 'Disqualified'}
+                            {isEligible ? 'Eligible' : 'Not Eligible'}
                           </span>
                         </td>
                       </tr>
@@ -367,7 +370,7 @@ export const ReportPreviewPage: React.FC = () => {
 
         {/* SECTION 7: Risk Findings */}
         <div className="space-y-3">
-          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
+          <h2 className="text-xs font-black uppercase tracking-wider text-procura-900 border-b border-slate-200 pb-1">
             7. Identified Risks & Mandatory Criteria Gaps
           </h2>
 
@@ -375,16 +378,16 @@ export const ReportPreviewPage: React.FC = () => {
             <p className="text-xs text-slate-400 italic">Pending analysis.</p>
           ) : (
             <div className="space-y-2 text-xs">
-              {evaluatedVendors.map((v: any) => {
-                const hasFailures = v.mandatory_failures && v.mandatory_failures.length > 0;
+              {evaluatedVendors.map((v) => {
+                const hasFailures = v.mandatory_failures > 0;
                 const hasRisks = v.risk_findings && v.risk_findings.length > 0;
 
                 if (!hasFailures && !hasRisks) {
                   return (
-                    <div key={v.vendor_id} className="p-3 rounded-lg bg-emerald-50/50 border border-emerald-200 text-emerald-900 flex items-center justify-between">
+                    <div key={v.vendor_id} className="p-3 rounded-lg bg-procura-50/50 border border-procura-200 text-procura-900 flex items-center justify-between">
                       <span className="font-semibold">{v.vendor_name}</span>
-                      <span className="text-[11px] text-emerald-800 flex items-center">
-                        <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-emerald-600" />
+                      <span className="text-[11px] text-procura-800 flex items-center">
+                        <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-procura-600" />
                         No critical mandatory or commercial risk flags identified
                       </span>
                     </div>
@@ -396,12 +399,12 @@ export const ReportPreviewPage: React.FC = () => {
                     <span className="font-bold text-slate-900">{v.vendor_name}</span>
                     {hasFailures && (
                       <div className="text-red-800 text-[11px]">
-                        <strong>Mandatory Gap:</strong> {v.mandatory_failures.join(', ')}
+                        <strong>Mandatory requirements missed:</strong> {v.mandatory_failures}
                       </div>
                     )}
                     {hasRisks && (
                       <div className="text-amber-800 text-[11px]">
-                        <strong>Risk Observations:</strong> {v.risk_findings.map((rf: any) => rf.title || rf.description).join('; ')}
+                        <strong>Risk Observations:</strong> {v.risk_findings.map((rf) => rf.title || rf.description).join('; ')}
                       </div>
                     )}
                   </div>
@@ -413,32 +416,32 @@ export const ReportPreviewPage: React.FC = () => {
 
         {/* SECTION 8: Human Review Summary */}
         <div className="space-y-3">
-          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
-            8. Human Review & Grounded Evidence Verification
+          <h2 className="text-xs font-black uppercase tracking-wider text-procura-900 border-b border-slate-200 pb-1">
+            8. Officer review of the values found
           </h2>
 
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-800">Verification Governance Status</span>
-              <span className="font-mono text-emerald-800 font-bold">
+              <span className="font-bold text-slate-800">Review status</span>
+              <span className="font-mono text-procura-800 font-bold">
                 {reviewSummary ? `${reviewSummary.accepted_count} Accepted / ${reviewSummary.total_findings} Total` : 'Pending Review'}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Every extraction finding is validated by human procurement officers on physical PDF page canvases before final award consideration.
+              The procurement officer checks each value against the original PDF page before choosing a supplier.
             </p>
           </div>
         </div>
 
         {/* SECTION 9: Audit Summary */}
         <div className="space-y-3">
-          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
-            9. Audit Trail & Provenance Summary
+          <h2 className="text-xs font-black uppercase tracking-wider text-procura-900 border-b border-slate-200 pb-1">
+            9. History of actions
           </h2>
 
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-800">Total Recorded Audit Events</span>
+              <span className="font-bold text-slate-800">Total actions recorded</span>
               <span className="font-mono text-slate-900 font-bold">{auditEvents.length} Events</span>
             </div>
             <div className="text-[11px] text-slate-500 font-mono">
@@ -449,17 +452,17 @@ export const ReportPreviewPage: React.FC = () => {
 
         {/* SECTION 10: Decision Governance Sign-off */}
         <div className="space-y-4 pt-2">
-          <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900 border-b border-slate-200 pb-1">
-            10. Official Procurement Decision & Governance Sign-Off
+          <h2 className="text-xs font-black uppercase tracking-wider text-procura-900 border-b border-slate-200 pb-1">
+            10. Final decision and sign-off
           </h2>
 
           {decision ? (
-            <div className="p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-xs text-emerald-950 space-y-2">
+            <div className="p-4 rounded-xl border border-procura-300 bg-procura-50 text-xs text-procura-950 space-y-2">
               <div className="font-bold flex items-center space-x-2 text-sm">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                <CheckCircle2 className="h-4 w-4 text-procura-700" />
                 <span>Award Executed: {decision.selected_vendor_name}</span>
               </div>
-              <p className="text-[11px] text-slate-700 italic bg-white p-2.5 rounded border border-emerald-200">
+              <p className="text-[11px] text-slate-700 italic bg-white p-2.5 rounded border border-procura-200">
                 "{decision.comment}"
               </p>
               <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono pt-1">

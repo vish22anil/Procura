@@ -1,6 +1,7 @@
 import React from 'react';
 import { Building2, ListChecks, Eye } from 'lucide-react';
 import { StatusBadge } from './StatusBadge';
+import { percent, useScoringWeights } from '../hooks/useScoringWeights';
 import { Requirement, Vendor, Proposal, MultiVendorComparisonMatrix, RequirementMatchResult } from '../types';
 
 interface ComparisonMatrixTableProps {
@@ -18,13 +19,14 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
   matrix,
   onSelectRequirement,
 }) => {
+  const weights = useScoringWeights();
   if (requirements.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
         <ListChecks className="mx-auto h-10 w-10 text-slate-400 mb-3" />
         <h4 className="text-sm font-bold text-slate-800">No Requirements Defined</h4>
         <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
-          Add evaluation criteria in the Requirements tab to construct the comparison matrix.
+          Add evaluation criteria in the Requirements tab to build the comparison table.
         </p>
       </div>
     );
@@ -34,7 +36,7 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
     return (
       <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
         <Building2 className="mx-auto h-10 w-10 text-slate-400 mb-3" />
-        <h4 className="text-sm font-bold text-slate-800">No Participating Vendors</h4>
+        <h4 className="text-sm font-bold text-slate-800">No Suppliers Yet</h4>
         <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
           Register participating vendors in the Vendors tab to compare proposals against requirements.
         </p>
@@ -75,7 +77,7 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
-                        <div className="h-6 w-6 rounded-md bg-emerald-100 text-emerald-900 flex items-center justify-center flex-shrink-0 font-bold text-[10px]">
+                        <div className="h-6 w-6 rounded-md bg-procura-100 text-procura-900 flex items-center justify-center flex-shrink-0 font-bold text-[10px]">
                           {vendor.name.substring(0, 2).toUpperCase()}
                         </div>
                         <div className="truncate font-bold text-slate-900 normal-case text-xs">
@@ -84,7 +86,7 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
                       </div>
 
                       {vendorEval?.rank && (
-                        <span className="inline-flex items-center text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                        <span className="inline-flex items-center text-[10px] font-mono font-bold text-procura-800 bg-procura-50 px-1.5 py-0.5 rounded border border-procura-200">
                           #{vendorEval.rank}
                         </span>
                       )}
@@ -93,7 +95,7 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
                     <div className="mt-1.5 flex items-center justify-between text-[10px] font-normal normal-case text-slate-500">
                       <span>{vendorProposal ? vendorProposal.fileName : 'No proposal'}</span>
                       {vendorEval ? (
-                        <span className="font-semibold text-emerald-900">
+                        <span className="font-semibold text-procura-900">
                           Score: {vendorEval.overall_score.toFixed(1)}
                         </span>
                       ) : (
@@ -118,9 +120,9 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
                   onClick={() => onSelectRequirement(req)}
                   className="py-4 px-6 sticky left-0 bg-white group-hover:bg-slate-50/70 border-r border-slate-200 z-10"
                 >
-                  <div className="font-semibold text-slate-900 group-hover:text-emerald-900 transition-colors flex items-center justify-between">
+                  <div className="font-semibold text-slate-900 group-hover:text-procura-900 transition-colors flex items-center justify-between">
                     <span>{req.name}</span>
-                    <Eye className="h-3.5 w-3.5 text-slate-300 group-hover:text-emerald-700 opacity-0 group-hover:opacity-100 transition-opacity ml-2 flex-shrink-0" />
+                    <Eye className="h-3.5 w-3.5 text-slate-300 group-hover:text-procura-700 opacity-0 group-hover:opacity-100 transition-opacity ml-2 flex-shrink-0" />
                   </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">
                     {req.category || 'General Specification'}
@@ -144,14 +146,14 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
                     <td
                       key={vendor.id}
                       onClick={() => onSelectRequirement(req, vendor, match)}
-                      className="py-3.5 px-5 border-r border-slate-200 last:border-r-0 hover:bg-emerald-50/40 transition-colors"
+                      className="py-3.5 px-5 border-r border-slate-200 last:border-r-0 hover:bg-procura-50/40 transition-colors"
                     >
                       {match ? (
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between">
                             <StatusBadge label={match.status} size="sm" />
                             {match.evidence_reference?.page_number && (
-                              <span className="text-[10px] font-mono text-slate-400 hover:text-emerald-800">
+                              <span className="text-[10px] font-mono text-slate-400 hover:text-procura-800">
                                 p.{match.evidence_reference.page_number}
                               </span>
                             )}
@@ -160,7 +162,7 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
                           <div className="text-[11px] font-medium text-slate-800 line-clamp-2">
                             {match.extracted_value ? (
                               <span className={
-                                match.status === 'meets' ? 'text-emerald-700 font-semibold' :
+                                match.status === 'meets' ? 'text-procura-700 font-semibold' :
                                 match.status === 'partially_meets' ? 'text-amber-700 font-semibold' :
                                 match.status === 'does_not_meet' ? 'text-rose-700 font-semibold' :
                                 'text-slate-500 italic'
@@ -198,9 +200,9 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
             <tfoot className="bg-slate-50 border-t-2 border-slate-200 text-slate-700 font-semibold text-xs">
               <tr>
                 <td colSpan={2} className="py-4 px-6 sticky left-0 bg-slate-50 border-r border-slate-200 z-10">
-                  <div className="text-xs font-bold text-slate-900">Overall Multi-Criteria Score</div>
+                  <div className="text-xs font-bold text-slate-900">Overall score</div>
                   <div className="text-[10px] text-slate-500 font-normal mt-0.5">
-                    Commercial (40%), Technical (45%), Risk (15%)
+                    Commercial ({percent(weights?.commercial_weight)}), Technical ({percent(weights?.technical_weight)}), Risk ({percent(weights?.risk_weight)})
                   </div>
                 </td>
 
@@ -223,7 +225,7 @@ export const ComparisonMatrixTable: React.FC<ComparisonMatrixTableProps> = ({
                         </span>
                         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
                           vendorEval.ranking_eligible
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            ? 'bg-procura-50 text-procura-800 border-procura-200'
                             : 'bg-rose-50 text-rose-800 border-rose-200'
                         }`}>
                           {vendorEval.ranking_eligible ? 'Eligible' : 'Disqualified'}

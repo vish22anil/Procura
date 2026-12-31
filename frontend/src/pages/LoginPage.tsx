@@ -54,7 +54,7 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center p-4">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4">
         <div className="flex items-center gap-2 text-lg font-bold">
-          <ShieldCheck className="h-6 w-6 text-emerald-800" /> Procura
+          <ShieldCheck className="h-6 w-6 text-procura-800" /> Procura
         </div>
         <p className="text-sm text-slate-500">
           {needsSetup ? 'Create the first procurement officer account.' : 'Log in to continue.'}

@@ -75,7 +75,7 @@ export const EvaluationPage: React.FC = () => {
     fetchEvaluationData();
   }, [fetchEvaluationData]);
 
-  // Run Evaluation Engine Trigger
+  // Compare Suppliers Trigger
   const handleRunEvaluation = async () => {
     if (!projectId) return;
     try {
@@ -136,11 +136,11 @@ export const EvaluationPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
           <div className="flex items-center space-x-2.5">
-            <h2 className="text-base font-bold text-slate-900">Evaluation & Comparison Matrix</h2>
+            <h2 className="text-base font-bold text-slate-900">Evaluation and comparison</h2>
             <StatusBadge label={isLoading ? 'in_progress' : evaluatedVendorsCount > 0 ? 'completed' : 'not_started'} />
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Deterministic multi-criteria scoring, grounded evidence matching, and risk analysis.
+            See how each supplier meets your requirements, side by side.
           </p>
         </div>
 
@@ -151,18 +151,18 @@ export const EvaluationPage: React.FC = () => {
             className={`inline-flex items-center space-x-2 rounded-lg px-4 py-2 text-xs font-bold shadow-xs transition-all cursor-pointer ${
               isRunningEvaluation || proposals.length === 0
                 ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
-                : 'bg-emerald-900 hover:bg-emerald-800 text-white'
+                : 'bg-procura-200 hover:bg-procura-300 text-procura-900'
             }`}
           >
             {isRunningEvaluation ? (
               <>
-                <RotateCw className="h-3.5 w-3.5 animate-spin text-emerald-400" />
-                <span>Running Evaluation Engine...</span>
+                <RotateCw className="h-3.5 w-3.5 animate-spin text-procura-700" />
+                <span>Comparing...</span>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 fill-emerald-400 text-emerald-400" />
-                <span>{evaluatedVendorsCount > 0 ? 'Re-Run Evaluation Engine' : 'Run Evaluation Engine'}</span>
+                <Play className="h-3.5 w-3.5 fill-procura-700 text-procura-700" />
+                <span>{evaluatedVendorsCount > 0 ? 'Compare Again' : 'Compare Suppliers'}</span>
               </>
             )}
           </button>
@@ -172,7 +172,7 @@ export const EvaluationPage: React.FC = () => {
             <span>
               {evaluatedVendorsCount > 0
                 ? `Evaluated: ${evaluatedVendorsCount} Vendors`
-                : 'Status: Awaiting Run'}
+                : 'Not compared yet'}
             </span>
           </div>
         </div>
@@ -195,18 +195,18 @@ export const EvaluationPage: React.FC = () => {
       )}
 
       {/* 2. Requirement Coverage Summary */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <MetricCard
           label="Total Requirements"
           value={allRequirements.length}
-          description="Criteria configured"
+          description="Added to this project"
           icon={<ListChecks className="h-4 w-4" />}
         />
 
         <MetricCard
           label="Mandatory Criteria"
           value={mandatoryCount}
-          description="Zero-tolerance benchmarks"
+          description="Must be met"
           icon={<Shield className="h-4 w-4" />}
         />
 
@@ -220,14 +220,14 @@ export const EvaluationPage: React.FC = () => {
         <MetricCard
           label="Eligible Vendors"
           value={eligibleVendorsCount}
-          description="Satisfied mandatory criteria"
-          icon={<CheckCircle2 className="h-4 w-4 text-emerald-600" />}
+          description="Meet every mandatory need"
+          icon={<CheckCircle2 className="h-4 w-4 text-procura-600" />}
         />
 
         <MetricCard
           label="Average Coverage"
           value={evaluatedVendorsCount > 0 ? `${avgCoverage.toFixed(0)}%` : '—'}
-          description="Fact verification rate"
+          description="Requirements checked"
           icon={<Cpu className="h-4 w-4" />}
         />
       </div>
@@ -236,7 +236,7 @@ export const EvaluationPage: React.FC = () => {
       <DecisionCenterCard matrix={matrix} projectId={project.id} />
 
       {/* 4. Dimension Evaluation Cards */}
-      <DimensionEvaluationCards matrix={matrix} />
+      <DimensionEvaluationCards vendors={matrix?.vendors || []} />
 
       {/* 5. Controls Bar: View Mode Switcher & Filter Controls */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
@@ -251,8 +251,8 @@ export const EvaluationPage: React.FC = () => {
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Grid3X3 className="h-3.5 w-3.5 text-emerald-800" />
-              <span>Comparison Matrix</span>
+              <Grid3X3 className="h-3.5 w-3.5 text-procura-800" />
+              <span>Comparison table</span>
             </button>
             <button
               onClick={() => setViewMode('details')}
@@ -262,7 +262,7 @@ export const EvaluationPage: React.FC = () => {
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <List className="h-3.5 w-3.5 text-emerald-800" />
+              <List className="h-3.5 w-3.5 text-procura-800" />
               <span>Requirement Details</span>
             </button>
           </div>
@@ -278,7 +278,7 @@ export const EvaluationPage: React.FC = () => {
             <select
               value={selectedImportance}
               onChange={(e) => setSelectedImportance(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-emerald-600 focus:outline-hidden cursor-pointer"
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-procura-600 focus:outline-hidden cursor-pointer"
             >
               <option value="all">All Requirements</option>
               <option value="mandatory">Mandatory Only</option>
@@ -292,7 +292,7 @@ export const EvaluationPage: React.FC = () => {
             <select
               value={selectedVendorId}
               onChange={(e) => setSelectedVendorId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-emerald-600 focus:outline-hidden cursor-pointer"
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-procura-600 focus:outline-hidden cursor-pointer"
             >
               <option value="all">All Vendors ({vendors.length})</option>
               {vendors.map((v) => (
@@ -305,7 +305,7 @@ export const EvaluationPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 6. Comparison Matrix or Requirement Details View */}
+      {/* 6. Comparison table or Requirement Details View */}
       {viewMode === 'matrix' ? (
         <ComparisonMatrixTable
           requirements={filteredRequirements}
@@ -326,14 +326,14 @@ export const EvaluationPage: React.FC = () => {
               <div
                 key={req.id}
                 onClick={() => handleOpenRequirementDetail(req)}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-300 transition-all cursor-pointer space-y-3"
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:border-procura-300 transition-all cursor-pointer space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <span className="text-sm font-bold text-slate-900">{req.name}</span>
                     <StatusBadge label={req.importance} size="sm" />
                   </div>
-                  <span className="text-xs text-emerald-800 font-semibold hover:underline">
+                  <span className="text-xs text-procura-800 font-semibold hover:underline">
                     View Evidence & Vendors →
                   </span>
                 </div>
@@ -345,7 +345,7 @@ export const EvaluationPage: React.FC = () => {
                 <div className="flex items-center space-x-4 text-[11px] text-slate-400 pt-2 border-t border-slate-100">
                   <span>Category: {req.category || 'General'}</span>
                   <span>•</span>
-                  <span>{displayedVendors.length} Participating Vendors</span>
+                  <span>{displayedVendors.length} Suppliers</span>
                   <span>•</span>
                   <span className="text-slate-600 font-medium">
                     Status: {evaluatedVendorsCount > 0 ? 'Evaluated' : 'Pending Run'}
@@ -364,11 +364,11 @@ export const EvaluationPage: React.FC = () => {
             <div className="flex items-center space-x-2">
               <ShieldAlert className="h-4 w-4 text-amber-600" />
               <h3 className="text-sm font-bold text-slate-900">
-                Deterministic Procurement Risks Identified ({allRisks.length})
+                Risks found ({allRisks.length})
               </h3>
             </div>
             <span className="text-xs text-slate-400 font-mono">
-              Grounded in Contract Terms & Fact Constraints
+              Based on the supplier's PDF
             </span>
           </div>
 
@@ -381,7 +381,7 @@ export const EvaluationPage: React.FC = () => {
               return (
                 <div
                   key={index}
-                  className={`rounded-xl p-4 border space-y-2 ${
+                  className={`min-w-0 rounded-xl p-4 border space-y-2 ${
                     isCritical
                       ? 'border-rose-300 bg-rose-50/50'
                       : isHigh
@@ -389,8 +389,8 @@ export const EvaluationPage: React.FC = () => {
                       : 'border-slate-200 bg-slate-50/50'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-start space-x-2">
                       <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
                         isCritical
                           ? 'bg-rose-100 text-rose-900 border-rose-300'
@@ -400,11 +400,11 @@ export const EvaluationPage: React.FC = () => {
                       }`}>
                         {risk.severity}
                       </span>
-                      <span className="text-xs font-bold text-slate-900 truncate">
+                      <span className="min-w-0 break-words text-xs font-bold text-slate-900">
                         {vendor ? vendor.name : 'Vendor'}: {risk.title}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400">{risk.rule_id}</span>
+                    <span className="flex-shrink-0 text-[10px] font-mono text-slate-400">{risk.rule_id}</span>
                   </div>
 
                   <p className="text-[11px] text-slate-600 leading-relaxed">

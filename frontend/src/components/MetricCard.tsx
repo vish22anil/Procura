@@ -17,8 +17,8 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 }) => {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-500 line-clamp-1">
+      <div className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-xs font-semibold text-slate-500">
           {label}
         </span>
         {icon && (
@@ -29,7 +29,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       </div>
 
       <div className="mt-3 flex items-baseline justify-between">
-        <span className="text-xl font-bold font-mono text-slate-900">
+        <span className="min-w-0 break-words text-lg font-bold text-slate-900">
           {value}
         </span>
         {isPlaceholder && (
@@ -40,7 +40,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       </div>
 
       {description && (
-        <p className="mt-1.5 text-[11px] text-slate-400 line-clamp-1">
+        <p className="mt-1.5 text-[11px] text-slate-400">
           {description}
         </p>
       )}

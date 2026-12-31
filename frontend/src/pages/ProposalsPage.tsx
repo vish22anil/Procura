@@ -65,9 +65,9 @@ export const ProposalsPage: React.FC = () => {
 
         <button
           onClick={() => setIsUploadModalOpen(true)}
-          className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
         >
-          <UploadCloud className="h-4 w-4 text-emerald-400" />
+          <UploadCloud className="h-4 w-4 text-procura-700" />
           <span>Upload Proposal</span>
         </button>
       </div>
@@ -81,9 +81,9 @@ export const ProposalsPage: React.FC = () => {
           action={
             <button
               onClick={() => setIsUploadModalOpen(true)}
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-medium px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer"
             >
-              <UploadCloud className="h-4 w-4 text-emerald-400" />
+              <UploadCloud className="h-4 w-4 text-procura-700" />
               <span>Upload Proposal</span>
             </button>
           }
@@ -127,10 +127,10 @@ export const ProposalsPage: React.FC = () => {
                     {/* Vendor */}
                     <td className="px-6 py-4 font-semibold text-slate-900">
                       <div className="flex items-center space-x-2.5">
-                        <div className="h-7 w-7 rounded-md bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200/60 flex-shrink-0">
+                        <div className="h-7 w-7 rounded-md bg-procura-50 text-procura-800 flex items-center justify-center border border-procura-200/60 flex-shrink-0">
                           <Building2 className="h-4 w-4" />
                         </div>
-                        <span className="truncate max-w-[180px] group-hover:text-emerald-800 transition-colors">
+                        <span className="truncate max-w-[180px] group-hover:text-procura-800 transition-colors">
                           {proposal.vendorName}
                         </span>
                       </div>
@@ -139,7 +139,7 @@ export const ProposalsPage: React.FC = () => {
                     {/* Document */}
                     <td className="px-4 py-4">
                       <div className="flex items-center space-x-2 text-slate-800 font-medium">
-                        <FileText className="h-4 w-4 text-emerald-700 flex-shrink-0" />
+                        <FileText className="h-4 w-4 text-procura-700 flex-shrink-0" />
                         <span className="truncate max-w-xs">{proposal.fileName}</span>
                       </div>
                       {proposal.notes && (
@@ -175,7 +175,7 @@ export const ProposalsPage: React.FC = () => {
                             e.stopPropagation();
                             navigate(`/procurement/${projectId}/proposals/${proposal.id}`);
                           }}
-                          className="p-1.5 text-slate-400 hover:text-emerald-800 hover:bg-emerald-50 rounded-md transition-colors"
+                          className="p-1.5 text-slate-400 hover:text-procura-800 hover:bg-procura-50 rounded-md transition-colors"
                           title="View Proposal Overview"
                         >
                           <Eye className="h-4 w-4" />
@@ -203,7 +203,7 @@ export const ProposalsPage: React.FC = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/40 backdrop-blur-xs p-4">
           <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center space-x-3 text-red-600">
               <div className="h-9 w-9 rounded-full bg-red-100 flex items-center justify-center">
@@ -227,7 +227,7 @@ export const ProposalsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={(e) => handleDelete(e, deleteConfirmId)}
-                className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors"
+                className="rounded-lg bg-red-200 px-3.5 py-1.5 text-xs font-semibold text-red-900 hover:bg-red-300 transition-colors"
               >
                 Delete
               </button>

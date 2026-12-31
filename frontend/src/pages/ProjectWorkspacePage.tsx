@@ -7,7 +7,7 @@ import {
 } from 'react-router-dom';
 import {
   FolderKanban,
-  DollarSign,
+  Wallet,
   Calendar,
   ListChecks,
   Building2,
@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   LayoutDashboard,
 } from 'lucide-react';
+import { formatBudget } from '../services/rfqService';
 import { PageHeader } from '../components/PageHeader';
 import { MetricCard } from '../components/MetricCard';
 import { StatusBadge } from '../components/StatusBadge';
@@ -66,7 +67,7 @@ export const ProjectWorkspacePage: React.FC = () => {
         <div className="mt-6">
           <Link
             to="/procurement"
-            className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors"
+            className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 px-4 py-2 text-xs font-semibold text-procura-900 hover:bg-procura-300 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Projects</span>
@@ -132,7 +133,7 @@ export const ProjectWorkspacePage: React.FC = () => {
       {/* Workspace Header */}
       <PageHeader
         title={project.name}
-        subtitle={`${project.category} Procurement Initiative`}
+        subtitle={`${project.category}`}
         breadcrumbs={[
           { label: 'Dashboard', path: '/dashboard' },
           { label: 'Procurement Projects', path: '/procurement' },
@@ -151,19 +152,19 @@ export const ProjectWorkspacePage: React.FC = () => {
       />
 
       {/* Summary Metrics Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {/* Budget */}
         <MetricCard
-          label="Budget Allocation"
+          label="Budget"
           value={
             project.budget
-              ? `${project.currency} ${project.budget.toLocaleString()}`
+              ? formatBudget(project.budget, project.currency)
               : '--'
           }
           description={
-            project.budget ? 'Approved ceiling amount' : 'No budget set'
+            project.budget ? 'Maximum budget' : 'No budget set'
           }
-          icon={<DollarSign className="h-4 w-4" />}
+          icon={<Wallet className="h-4 w-4" />}
           isPlaceholder={!project.budget}
         />
 
@@ -172,7 +173,7 @@ export const ProjectWorkspacePage: React.FC = () => {
           label="Submission Deadline"
           value={project.deadline || '--'}
           description={
-            project.deadline ? 'Target proposal cutoff' : 'No deadline set'
+            project.deadline ? 'Last day for proposals' : 'No deadline set'
           }
           icon={<Calendar className="h-4 w-4" />}
           isPlaceholder={!project.deadline}
@@ -188,15 +189,15 @@ export const ProjectWorkspacePage: React.FC = () => {
 
         {/* Vendors */}
         <MetricCard
-          label="Participating Vendors"
+          label="Suppliers"
           value={vendors.length}
-          description="Registered enterprise suppliers"
+          description="Suppliers added"
           icon={<Building2 className="h-4 w-4" />}
         />
 
         {/* Proposals */}
         <MetricCard
-          label="Proposals Ingested"
+          label="Proposals"
           value={proposals.length}
           description="Uploaded vendor submissions"
           icon={<FileSpreadsheet className="h-4 w-4" />}
@@ -222,13 +223,13 @@ export const ProjectWorkspacePage: React.FC = () => {
                 to={tab.path}
                 className={`flex items-center space-x-2 px-4 py-3 text-xs font-semibold transition-all border-b-2 whitespace-nowrap ${
                   isActive
-                    ? 'border-emerald-900 text-emerald-900 bg-emerald-50/50'
+                    ? 'border-procura-900 text-procura-900 bg-procura-50/50'
                     : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 ${
-                    isActive ? 'text-emerald-800' : 'text-slate-400'
+                    isActive ? 'text-procura-800' : 'text-slate-400'
                   }`}
                 />
                 <span>{tab.label}</span>
@@ -236,7 +237,7 @@ export const ProjectWorkspacePage: React.FC = () => {
                   <span
                     className={`ml-1.5 rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
                       isActive
-                        ? 'bg-emerald-900 text-white'
+                        ? 'bg-procura-200 text-procura-900'
                         : 'bg-slate-100 text-slate-600'
                     }`}
                   >

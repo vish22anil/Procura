@@ -24,12 +24,12 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({ evidence }) => {
       {/* Evidence Header */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-2">
         <div className="flex items-center space-x-1.5 font-bold text-slate-900 text-xs">
-          <ShieldCheck className="h-4 w-4 text-emerald-700" />
+          <ShieldCheck className="h-4 w-4 text-procura-700" />
           <span>Grounding Citation {evidence.id ? `#${evidence.id}` : ''}</span>
         </div>
 
         {evidence.confidence !== undefined && (
-          <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+          <span className="text-[10px] font-mono font-bold text-procura-800 bg-procura-50 px-2 py-0.5 rounded border border-procura-200">
             {Math.round(evidence.confidence * 100)}% Match Confidence
           </span>
         )}

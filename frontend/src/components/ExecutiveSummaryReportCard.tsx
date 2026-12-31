@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { ProcurementProject, Requirement, Vendor, Proposal, ExecutiveReportSummary } from '../types';
 import { StatusBadge } from './StatusBadge';
+import { percent, useScoringWeights } from '../hooks/useScoringWeights';
+import { formatBudget } from '../services/rfqService';
 
 interface ExecutiveSummaryReportCardProps {
   project: ProcurementProject;
@@ -36,6 +38,7 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
   onFinalizeDecision,
   isFinalizing = false,
 }) => {
+  const weights = useScoringWeights();
   const [selectedVendorId, setSelectedVendorId] = useState<string>('');
   const [decisionComment, setDecisionComment] = useState<string>('');
   const [isDecisionModalOpen, setIsDecisionModalOpen] = useState<boolean>(false);
@@ -62,7 +65,7 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
             <StatusBadge label={decision ? 'completed' : project.status.toLowerCase()} size="sm" />
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Verified procurement parameters, multi-criteria evaluations, and decision governance
+            The project, scores and decision in one place
           </p>
         </div>
 
@@ -70,9 +73,9 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
           {!decision && onFinalizeDecision && vendors.length > 0 && (
             <button
               onClick={() => setIsDecisionModalOpen(true)}
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
-              <Gavel className="h-3.5 w-3.5 text-emerald-400" />
+              <Gavel className="h-3.5 w-3.5 text-procura-700" />
               <span>Finalize Award Decision</span>
             </button>
           )}
@@ -90,24 +93,24 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
 
       {/* Decision Finalized Governance Banner */}
       {decision && (
-        <div className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-4 space-y-2 text-xs">
+        <div className="rounded-xl border border-procura-300 bg-procura-50/70 p-4 space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2 font-bold text-emerald-950 text-sm">
-              <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+            <div className="flex items-center space-x-2 font-bold text-procura-950 text-sm">
+              <CheckCircle2 className="h-4 w-4 text-procura-700" />
               <span>Contract Awarded to: {decision.selected_vendor_name}</span>
             </div>
-            <span className="text-[10px] font-mono font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
-              Governance Finalized
+            <span className="text-[10px] font-mono font-semibold text-procura-800 bg-procura-100 px-2 py-0.5 rounded border border-procura-300">
+              Decision made
             </span>
           </div>
 
-          <p className="text-slate-700 text-xs italic bg-white p-3 rounded-lg border border-emerald-200">
+          <p className="text-slate-700 text-xs italic bg-white p-3 rounded-lg border border-procura-200">
             "{decision.comment}"
           </p>
 
           <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono pt-1">
             <div className="flex items-center space-x-1">
-              <UserCheck className="h-3.5 w-3.5 text-emerald-700" />
+              <UserCheck className="h-3.5 w-3.5 text-procura-700" />
               <span>Sign-off: {decision.reviewer}</span>
             </div>
             <span>Timestamp: {new Date(decision.finalized_at).toLocaleString()}</span>
@@ -126,7 +129,7 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
           <div className="font-bold text-slate-900 text-sm truncate">{project.name}</div>
           <div className="text-slate-600 text-[11px] space-y-1">
             <div>Category: <span className="font-medium text-slate-800">{project.category}</span></div>
-            <div>Budget: <span className="font-medium text-slate-800">{project.budget ? `${project.currency} ${project.budget.toLocaleString()}` : '—'}</span></div>
+            <div>Budget: <span className="font-medium text-slate-800">{project.budget ? formatBudget(project.budget, project.currency) : '—'}</span></div>
             <div>Deadline: <span className="font-medium text-slate-800">{project.deadline || '—'}</span></div>
           </div>
         </div>
@@ -141,7 +144,7 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
           <div className="text-slate-600 text-[11px] space-y-1">
             <div>Mandatory: <span className="font-semibold text-red-700">{mandatoryCount}</span></div>
             <div>Important / High: <span className="font-medium text-amber-700">{requirements.filter((r) => r.importance.toLowerCase() === 'high' || r.importance.toLowerCase() === 'important').length}</span></div>
-            <div>Status: <span className="font-medium text-emerald-800">Criteria Baseline Locked</span></div>
+            <div>Status: <span className="font-medium text-procura-800">Criteria Baseline Locked</span></div>
           </div>
         </div>
 
@@ -154,16 +157,16 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
           <div className="font-bold text-slate-900 text-sm">{vendors.length} Registered Suppliers</div>
           <div className="text-slate-600 text-[11px] space-y-1">
             <div>Proposals Uploaded: <span className="font-medium text-slate-800">{proposals.length}</span></div>
-            <div>Processed / Extracted: <span className="font-medium text-emerald-800">{processedProposals}</span></div>
-            <div>Format: <span className="font-medium text-slate-800">PDF Binary Staged</span></div>
+            <div>Processed / Extracted: <span className="font-medium text-procura-800">{processedProposals}</span></div>
+            <div>Format: <span className="font-medium text-slate-800">PDF</span></div>
           </div>
         </div>
 
         {/* 4. Human Review Metrics */}
         <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-[11px] font-semibold uppercase">
-            <span>Human Review Governance</span>
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+            <span>Officer review</span>
+            <ShieldCheck className="h-3.5 w-3.5 text-procura-700" />
           </div>
           <div className="font-bold text-slate-900 text-sm">
             {reviewSummary ? `${reviewSummary.accepted_count} Verified Findings` : 'Pending Review'}
@@ -175,19 +178,19 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
           </div>
         </div>
 
-        {/* 5. Evaluation Engine */}
+        {/* 5. Scoring */}
         <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-[11px] font-semibold uppercase">
-            <span>Evaluation Engine</span>
+            <span>Scoring</span>
             <Cpu className="h-3.5 w-3.5 text-slate-400" />
           </div>
           <div className="font-bold text-slate-900 text-sm">
-            {reportSummary?.evaluation_status === 'completed' ? 'Multi-Criteria Completed' : 'Pending Evaluation'}
+            {reportSummary?.evaluation_status === 'completed' ? 'Completed' : 'Pending Evaluation'}
           </div>
           <div className="text-slate-600 text-[11px] space-y-1">
             <div>Evaluated Vendors: <span className="font-medium text-slate-800">{reportSummary?.vendors?.length ?? 0}</span></div>
-            <div>Weights: <span className="font-mono">Tech 45% / Comm 40% / Risk 15%</span></div>
-            <div>Rules: <span className="font-medium text-slate-800">Deterministic Matching</span></div>
+            <div>Weights: <span className="font-mono">Tech {percent(weights?.technical_weight)} / Comm {percent(weights?.commercial_weight)} / Risk {percent(weights?.risk_weight)}</span></div>
+            <div>Rules: <span className="font-medium text-slate-800">Same for every supplier</span></div>
           </div>
         </div>
 
@@ -201,8 +204,8 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
             {reportSummary?.audit_events_count ?? 0} Logged Events
           </div>
           <div className="text-slate-600 text-[11px] space-y-1">
-            <div>Provenance: <span className="font-medium text-emerald-800">Tamper-Evident</span></div>
-            <div>Actions: <span className="font-medium text-slate-800">Logged with Actor ID</span></div>
+            <div>Changes: <span className="font-medium text-procura-800">Can be detected</span></div>
+            <div>Actions: <span className="font-medium text-slate-800">Saved with name</span></div>
             <div>Export: <span className="font-mono">CSV / JSON Ready</span></div>
           </div>
         </div>
@@ -210,11 +213,11 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
 
       {/* Decision Finalization Modal */}
       {isDecisionModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-slate-500/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center space-x-2">
-              <div className="h-8 w-8 rounded-lg bg-emerald-900 text-white flex items-center justify-center">
-                <Gavel className="h-4 w-4 text-emerald-400" />
+              <div className="h-8 w-8 rounded-lg bg-procura-200 text-procura-900 flex items-center justify-center">
+                <Gavel className="h-4 w-4 text-procura-700" />
               </div>
               <div>
                 <h4 className="text-sm font-bold text-slate-900">Finalize Procurement Award</h4>
@@ -231,7 +234,7 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
                   value={selectedVendorId}
                   onChange={(e) => setSelectedVendorId(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-emerald-600 focus:outline-hidden"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-procura-600 focus:outline-hidden"
                 >
                   <option value="">-- Choose Vendor --</option>
                   {vendors.map((v) => (
@@ -244,7 +247,7 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Award Justification & Governance Comment:
+                  Reason for choosing this supplier:
                 </label>
                 <textarea
                   rows={3}
@@ -252,7 +255,7 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
                   onChange={(e) => setDecisionComment(e.target.value)}
                   required
                   placeholder="State the commercial and technical rationale based on the verified evaluation results..."
-                  className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-700 focus:border-emerald-600 focus:outline-hidden"
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-700 focus:border-procura-600 focus:outline-hidden"
                 />
               </div>
 
@@ -267,9 +270,9 @@ export const ExecutiveSummaryReportCard: React.FC<ExecutiveSummaryReportCardProp
                 <button
                   type="submit"
                   disabled={isFinalizing || !selectedVendorId || !decisionComment.trim()}
-                  className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs cursor-pointer disabled:opacity-40"
+                  className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 text-xs font-bold shadow-xs cursor-pointer disabled:opacity-40"
                 >
-                  {isFinalizing && <RotateCw className="h-3.5 w-3.5 animate-spin text-emerald-400" />}
+                  {isFinalizing && <RotateCw className="h-3.5 w-3.5 animate-spin text-procura-700" />}
                   <span>Confirm Award Decision</span>
                 </button>
               </div>

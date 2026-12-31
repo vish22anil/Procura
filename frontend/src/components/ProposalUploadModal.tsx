@@ -91,7 +91,7 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
       isOpen={isOpen}
       onClose={handleClose}
       title="Upload Vendor Proposal"
-      subtitle="Ingest PDF proposal document for structured evaluation and compliance auditing."
+      subtitle="Add a supplier's PDF. Procura will read the prices and terms for you to check."
       maxWidth="lg"
     >
       {vendors.length === 0 ? (
@@ -121,7 +121,7 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
                   handleClose();
                   onNavigateToVendors();
                 }}
-                className="rounded-lg bg-emerald-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors"
+                className="rounded-lg bg-procura-200 px-4 py-2 text-xs font-semibold text-procura-900 hover:bg-procura-300 transition-colors"
               >
                 Go to Vendors Page
               </button>
@@ -130,19 +130,19 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
         </div>
       ) : uploadState === 'uploaded' ? (
         <div className="py-6 text-center space-y-4">
-          <div className="mx-auto h-12 w-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center border border-emerald-200">
-            <CheckCircle2 className="h-6 w-6 text-emerald-700" />
+          <div className="mx-auto h-12 w-12 rounded-full bg-procura-100 text-procura-800 flex items-center justify-center border border-procura-200">
+            <CheckCircle2 className="h-6 w-6 text-procura-700" />
           </div>
 
           <div>
             <h4 className="text-base font-bold text-slate-900">Proposal Staged in Database</h4>
             <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              The proposal binary has been persisted, hashed with SHA-256, and recorded in the audit trail.
+              The PDF is saved and the upload is recorded in the history.
             </p>
           </div>
 
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 max-w-md mx-auto text-left flex items-start space-x-2.5">
-            <Info className="h-4 w-4 text-emerald-700 flex-shrink-0 mt-0.5" />
+            <Info className="h-4 w-4 text-procura-700 flex-shrink-0 mt-0.5" />
             <p>
               <strong>Processing Status:</strong> Staged as <code>uploaded</code>. Document parsing and AI fact extraction will occur in the upcoming intelligence pipeline.
             </p>
@@ -152,7 +152,7 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="rounded-lg bg-emerald-900 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors"
+              className="rounded-lg bg-procura-200 px-5 py-2 text-xs font-semibold text-procura-900 hover:bg-procura-300 transition-colors"
             >
               Done
             </button>
@@ -162,17 +162,17 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Vendor Selection */}
           <FormField
-            label="Participating Vendor"
+            label="Supplier"
             id="proposal-vendor"
             required
-            helperText="Select the supplier entity associated with this proposal."
+            helperText="Which supplier sent this?"
           >
             <select
               id="proposal-vendor"
               value={selectedVendorId}
               onChange={(e) => setSelectedVendorId(e.target.value)}
               disabled={uploadState === 'uploading'}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 cursor-pointer disabled:bg-slate-50"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 cursor-pointer disabled:bg-slate-50"
             >
               {vendors.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -208,18 +208,18 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               disabled={uploadState === 'uploading'}
-              placeholder="e.g. Received via vendor portal revision 2 with updated SLA annexure..."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs focus:border-emerald-600 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-50"
+              placeholder="e.g. Revised quotation with updated delivery dates"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs focus:border-procura-600 focus:outline-hidden focus:ring-1 focus:ring-procura-600 disabled:bg-slate-50"
             />
           </FormField>
 
           {/* Uploading Progress Bar */}
           {uploadState === 'uploading' && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-emerald-950">
+            <div className="rounded-lg border border-procura-200 bg-procura-50/50 p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-procura-950">
                 <span className="flex items-center">
-                  <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin text-emerald-700" />
-                  Uploading & Computing Cryptographic Checksum...
+                  <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin text-procura-700" />
+                  Uploading and reading the PDF...
                 </span>
               </div>
             </div>
@@ -247,9 +247,9 @@ export const ProposalUploadModal: React.FC<ProposalUploadModalProps> = ({
             <button
               type="submit"
               disabled={uploadState === 'uploading' || !selectedFile || !selectedVendorId}
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-semibold px-4 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <UploadCloud className="h-4 w-4 text-emerald-400" />
+              <UploadCloud className="h-4 w-4 text-procura-700" />
               <span>{uploadState === 'uploading' ? 'Uploading...' : 'Upload Proposal'}</span>
             </button>
           </div>

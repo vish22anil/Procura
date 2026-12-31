@@ -82,7 +82,7 @@ export const GlobalVendorsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Global Supplier Directory"
+        title="All Suppliers"
         subtitle="Manage participating vendors across all procurement projects and track proposal submission statuses."
         breadcrumbs={[{ label: 'Dashboard', path: '/dashboard' }, { label: 'Vendors' }]}
         actions={
@@ -90,7 +90,7 @@ export const GlobalVendorsPage: React.FC = () => {
             onClick={fetchAllVendors}
             className="inline-flex items-center space-x-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium px-3.5 py-2 text-xs shadow-xs transition-colors"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-emerald-700' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-procura-700' : ''}`} />
             <span>Refresh</span>
           </button>
         }
@@ -101,12 +101,12 @@ export const GlobalVendorsPage: React.FC = () => {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Registered Suppliers</span>
-            <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-procura-50 text-procura-800 flex items-center justify-center">
               <Users className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">{vendorsList.length}</div>
-          <div className="mt-1 text-xs text-slate-500">Across {projects.length} sourcing initiatives</div>
+          <div className="mt-1 text-xs text-slate-500">Across {projects.length} projects</div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -128,7 +128,7 @@ export const GlobalVendorsPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900">{evaluatedCount}</div>
-          <div className="mt-1 text-xs text-slate-500">Scored by deterministic engine</div>
+          <div className="mt-1 text-xs text-slate-500">Compared with your requirements</div>
         </div>
       </div>
 
@@ -141,7 +141,7 @@ export const GlobalVendorsPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search supplier, email, or project..."
-            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-procura-700/20 focus:border-procura-700"
           />
         </div>
 
@@ -150,7 +150,7 @@ export const GlobalVendorsPage: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-procura-700/20 focus:border-procura-700"
           >
             <option value="ALL">All Statuses</option>
             <option value="NO_PROPOSAL">No proposal</option>
@@ -163,7 +163,7 @@ export const GlobalVendorsPage: React.FC = () => {
       {/* Vendors Table */}
       {isLoading || projectsLoading ? (
         <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-xs">
-          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-emerald-700 mb-2" />
+          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-procura-700 mb-2" />
           <p className="text-xs text-slate-500">Aggregating supplier directory from database...</p>
         </div>
       ) : filteredVendors.length === 0 ? (
@@ -176,7 +176,7 @@ export const GlobalVendorsPage: React.FC = () => {
           <div className="mt-4">
             <Link
               to="/procurement/new"
-              className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-4 py-2 text-xs shadow-xs transition-colors"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-medium px-4 py-2 text-xs shadow-xs transition-colors"
             >
               <span>Create Procurement Project</span>
             </Link>
@@ -190,7 +190,7 @@ export const GlobalVendorsPage: React.FC = () => {
                 <tr>
                   <th scope="col" className="px-6 py-3.5">Supplier Name</th>
                   <th scope="col" className="px-6 py-3.5">Contact Information</th>
-                  <th scope="col" className="px-6 py-3.5">Associated Sourcing Project</th>
+                  <th scope="col" className="px-6 py-3.5">Project</th>
                   <th scope="col" className="px-6 py-3.5">Proposal Status</th>
                   <th scope="col" className="px-6 py-3.5 text-right">Actions</th>
                 </tr>
@@ -224,9 +224,9 @@ export const GlobalVendorsPage: React.FC = () => {
                     <td className="px-6 py-4">
                       <Link
                         to={`/procurement/${vendor.projectId}/vendors`}
-                        className="font-medium text-slate-900 hover:text-emerald-900 transition-colors inline-flex items-center space-x-1"
+                        className="font-medium text-slate-900 hover:text-procura-900 transition-colors inline-flex items-center space-x-1"
                       >
-                        <FolderKanban className="h-3.5 w-3.5 text-emerald-700" />
+                        <FolderKanban className="h-3.5 w-3.5 text-procura-700" />
                         <span>{vendor.projectName}</span>
                       </Link>
                       <div className="text-[11px] text-slate-400">{vendor.projectCategory}</div>
@@ -237,7 +237,7 @@ export const GlobalVendorsPage: React.FC = () => {
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => navigate(`/procurement/${vendor.projectId}/vendors`)}
-                        className="inline-flex items-center space-x-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors"
+                        className="inline-flex items-center space-x-1 text-xs font-semibold text-procura-800 hover:text-procura-950 transition-colors"
                       >
                         <span>Workspace</span>
                         <ExternalLink className="h-3.5 w-3.5 ml-0.5" />

@@ -112,17 +112,17 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           onClick={() => !disabled && fileInputRef.current?.click()}
           className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-all cursor-pointer select-none ${
             isDragOver
-              ? 'border-emerald-600 bg-emerald-50/70 scale-[0.99]'
+              ? 'border-procura-600 bg-procura-50/70 scale-[0.99]'
               : 'border-slate-300 bg-slate-50/60 hover:bg-slate-50 hover:border-slate-400'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
-          <div className="rounded-full bg-white p-3 shadow-xs border border-slate-200 mb-3 text-emerald-800">
+          <div className="rounded-full bg-white p-3 shadow-xs border border-slate-200 mb-3 text-procura-800">
             <UploadCloud className="h-6 w-6" />
           </div>
 
           <div className="text-xs font-semibold text-slate-800">
             Drag and drop proposal here <span className="font-normal text-slate-500">or</span>{' '}
-            <span className="text-emerald-800 underline underline-offset-2">Browse files</span>
+            <span className="text-procura-800 underline underline-offset-2">Browse files</span>
           </div>
 
           <p className="mt-1 text-[11px] text-slate-400">
@@ -130,9 +130,9 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           </p>
         </div>
       ) : (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50/40 p-4 shadow-xs">
+        <div className="flex items-center justify-between rounded-xl border border-procura-300 bg-procura-50/40 p-4 shadow-xs">
           <div className="flex items-center space-x-3 min-w-0">
-            <div className="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center border border-emerald-200 flex-shrink-0">
+            <div className="h-10 w-10 rounded-lg bg-procura-100 text-procura-900 flex items-center justify-center border border-procura-200 flex-shrink-0">
               <FileText className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -150,7 +150,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 px-2 py-1 rounded hover:bg-emerald-100 transition-colors"
+                className="text-[11px] font-semibold text-procura-800 hover:text-procura-950 px-2 py-1 rounded hover:bg-procura-100 transition-colors"
               >
                 Replace
               </button>

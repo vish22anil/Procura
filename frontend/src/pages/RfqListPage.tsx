@@ -35,7 +35,7 @@ export const RfqListPage: React.FC = () => {
               {rfqs.map((rfq) => (
                 <tr key={rfq.id} className="border-t border-slate-100">
                   <td className="px-4 py-3">
-                    <Link className="font-semibold text-emerald-800 hover:underline" to={`/rfqs/${rfq.id}`}>
+                    <Link className="font-semibold text-procura-800 hover:underline" to={`/rfqs/${rfq.id}`}>
                       {rfq.number}
                     </Link>
                   </td>

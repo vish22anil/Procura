@@ -24,16 +24,16 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 }) => {
   return (
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200">
-      <div>
+      <div className="min-w-0">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav className="flex items-center space-x-1.5 text-xs text-slate-500 mb-2">
+          <nav className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500 mb-2">
             {breadcrumbs.map((crumb, idx) => (
               <React.Fragment key={idx}>
                 {idx > 0 && <ChevronRight className="h-3 w-3 text-slate-400" />}
                 {crumb.path ? (
                   <Link
                     to={crumb.path}
-                    className="hover:text-emerald-800 transition-colors font-medium"
+                    className="hover:text-procura-800 transition-colors font-medium"
                   >
                     {crumb.label}
                   </Link>
@@ -45,7 +45,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           </nav>
         )}
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
           {badge}
         </div>
@@ -53,7 +53,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         {subtitle && <p className="mt-1 text-xs text-slate-500 max-w-2xl">{subtitle}</p>}
       </div>
 
-      {actions && <div className="flex items-center space-x-3">{actions}</div>}
+      {actions && <div className="flex flex-shrink-0 items-center space-x-3">{actions}</div>}
     </div>
   );
 };

@@ -74,10 +74,10 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-              Vendor Proposal Responses & Grounded Evidence Citations
+              What each supplier offered
             </h4>
             <span className="text-[11px] font-medium text-slate-400 font-mono">
-              {displayedVendors.length} Participating Vendors
+              {displayedVendors.length} Suppliers
             </span>
           </div>
 
@@ -102,7 +102,7 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
                     {/* Vendor Header */}
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                       <div className="flex items-center space-x-2.5">
-                        <div className="h-7 w-7 rounded-md bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200/60 font-semibold text-xs">
+                        <div className="h-7 w-7 rounded-md bg-procura-50 text-procura-800 flex items-center justify-center border border-procura-200/60 font-semibold text-xs">
                           <Building2 className="h-4 w-4" />
                         </div>
                         <div>
@@ -133,7 +133,7 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
                               Extracted Value from Proposal:
                             </span>
                             <span className={`text-xs font-bold mt-0.5 block ${
-                              match.status === 'meets' ? 'text-emerald-700' :
+                              match.status === 'meets' ? 'text-procura-700' :
                               match.status === 'partially_meets' ? 'text-amber-700' :
                               match.status === 'does_not_meet' ? 'text-rose-700' :
                               'text-slate-500'
@@ -155,7 +155,7 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
                         {/* Reason */}
                         <div>
                           <span className="text-slate-500 font-semibold block text-[11px] mb-0.5">
-                            Deterministic Evaluation Reason:
+                            Reason:
                           </span>
                           <p className="text-slate-700 text-xs leading-relaxed bg-white p-2.5 rounded border border-slate-200">
                             {match.reason}
@@ -169,13 +169,13 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
                               <span className="text-slate-500 font-semibold">
                                 Physical Document Citation:
                               </span>
-                              <span className="text-emerald-800 font-mono font-bold">
+                              <span className="text-procura-800 font-mono font-bold">
                                 Page {match.evidence_reference.page_number || '—'}
                               </span>
                             </div>
 
                             {match.evidence_reference.quoted_text && (
-                              <div className="rounded border border-emerald-200 bg-emerald-50/50 p-2.5 text-slate-800 text-[11px] font-mono leading-relaxed">
+                              <div className="rounded border border-procura-200 bg-procura-50/50 p-2.5 text-slate-800 text-[11px] font-mono leading-relaxed">
                                 "{match.evidence_reference.quoted_text}"
                               </div>
                             )}
@@ -193,9 +193,9 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
                           <div className="pt-2 border-t border-slate-200 flex justify-end">
                             <Link
                               to={`/procurement/${projectId}/proposals/${vendorProposal.id}/review`}
-                              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 transition-colors"
+                              className="inline-flex items-center space-x-1.5 text-xs font-semibold text-procura-800 hover:text-procura-950 bg-white hover:bg-procura-50 px-3 py-1.5 rounded-lg border border-procura-300 transition-colors"
                             >
-                              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+                              <ShieldCheck className="h-3.5 w-3.5 text-procura-700" />
                               <span>Open in Human Review Workspace →</span>
                             </Link>
                           </div>
@@ -214,10 +214,10 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
         </div>
 
         {/* Footer info notice */}
-        <div className="rounded-lg bg-emerald-50/60 border border-emerald-200 p-3 text-xs text-emerald-900 flex items-start space-x-2">
-          <Info className="h-4 w-4 text-emerald-700 flex-shrink-0 mt-0.5" />
+        <div className="rounded-lg bg-procura-50/60 border border-procura-200 p-3 text-xs text-procura-900 flex items-start space-x-2">
+          <Info className="h-4 w-4 text-procura-700 flex-shrink-0 mt-0.5" />
           <p>
-            <strong>Evidence Provenance:</strong> Every match is calculated deterministically against extracted proposal text blocks and cites physical bounding box coordinates.
+            <strong>Where this comes from:</strong> Each result is based on text found in the supplier's PDF. Open the PDF review to see it on the page.
           </p>
         </div>
 
@@ -225,7 +225,7 @@ export const RequirementDetailModal: React.FC<RequirementDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-900 transition-colors cursor-pointer"
+            className="rounded-lg bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-300 transition-colors cursor-pointer"
           >
             Close
           </button>

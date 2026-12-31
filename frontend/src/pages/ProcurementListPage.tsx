@@ -10,6 +10,7 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
+import { formatBudget } from '../services/rfqService';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState } from '../components/EmptyState';
 import { StatusBadge } from '../components/StatusBadge';
@@ -39,7 +40,7 @@ export const ProcurementListPage: React.FC = () => {
       {/* Page Header */}
       <PageHeader
         title="Procurement Projects"
-        subtitle="Manage sourcing initiatives, evaluate proposals, and track procurement decisions."
+        subtitle="Compare supplier PDFs and track decisions."
         breadcrumbs={[
           { label: 'Dashboard', path: '/dashboard' },
           { label: 'Procurement Projects' },
@@ -51,12 +52,12 @@ export const ProcurementListPage: React.FC = () => {
               className="inline-flex items-center space-x-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium px-3 py-2 text-xs shadow-xs transition-colors"
               title="Refresh project list"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-emerald-700' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-procura-700' : ''}`} />
               <span>Refresh</span>
             </button>
             <Link
               to="/procurement/new"
-              className="inline-flex items-center space-x-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-4 py-2 text-xs shadow-xs transition-colors"
+              className="inline-flex items-center space-x-2 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-medium px-4 py-2 text-xs shadow-xs transition-colors"
             >
               <Plus className="h-4 w-4" />
               <span>New Procurement</span>
@@ -74,7 +75,7 @@ export const ProcurementListPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search projects or categories..."
-            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-procura-700/20 focus:border-procura-700"
           />
         </div>
 
@@ -84,7 +85,7 @@ export const ProcurementListPage: React.FC = () => {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-procura-700/20 focus:border-procura-700"
             >
               <option value="ALL">All Categories</option>
               {categories.map((c) => (
@@ -111,7 +112,7 @@ export const ProcurementListPage: React.FC = () => {
       {/* Projects List or Empty State */}
       {isLoading ? (
         <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-xs">
-          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-emerald-700 mb-2" />
+          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-procura-700 mb-2" />
           <p className="text-xs text-slate-500">Loading procurement projects from database...</p>
         </div>
       ) : filteredProjects.length === 0 ? (
@@ -126,7 +127,7 @@ export const ProcurementListPage: React.FC = () => {
           action={
             <button
               onClick={() => navigate('/procurement/new')}
-              className="inline-flex items-center space-x-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-medium px-4 py-2 text-xs shadow-xs transition-colors"
+              className="inline-flex items-center space-x-2 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 font-medium px-4 py-2 text-xs shadow-xs transition-colors"
             >
               <Plus className="h-4 w-4" />
               <span>Create First Procurement</span>
@@ -171,11 +172,11 @@ export const ProcurementListPage: React.FC = () => {
                   >
                     <td className="px-6 py-4 font-medium text-slate-900">
                       <div className="flex items-center space-x-3">
-                        <div className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200/60">
+                        <div className="h-8 w-8 rounded-lg bg-procura-50 text-procura-800 flex items-center justify-center border border-procura-200/60">
                           <FolderKanban className="h-4 w-4" />
                         </div>
                         <div>
-                          <div className="font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors">
+                          <div className="font-semibold text-slate-900 group-hover:text-procura-800 transition-colors">
                             {project.name}
                           </div>
                           {project.description && (
@@ -194,7 +195,7 @@ export const ProcurementListPage: React.FC = () => {
                     <td className="px-4 py-4 font-mono">
                       {project.budget ? (
                         <span>
-                          {project.currency} {project.budget.toLocaleString()}
+                          {formatBudget(project.budget, project.currency)}
                         </span>
                       ) : (
                         <span className="text-slate-400 italic text-[11px]">Unset</span>
@@ -227,7 +228,7 @@ export const ProcurementListPage: React.FC = () => {
                     <td className="px-6 py-4 text-right">
                       <Link
                         to={`/procurement/${project.id}`}
-                        className="inline-flex items-center text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors"
+                        className="inline-flex items-center text-xs font-semibold text-procura-800 hover:text-procura-950 transition-colors"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <span>Workspace</span>

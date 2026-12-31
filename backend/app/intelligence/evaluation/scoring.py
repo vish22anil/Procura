@@ -4,6 +4,7 @@ Calculates transparent dimensional scores (commercial, technical, risk) and cove
 Prevents false precision by isolating unverified criteria.
 """
 
+import re
 from typing import Dict, List, Tuple
 from app.intelligence.evaluation.models import (
     MatchStatus,
@@ -30,8 +31,12 @@ class ScoringEngine:
         "optional": 1.0,
     }
 
-    COMMERCIAL_CATEGORIES = {"commercial", "pricing", "price", "budget", "payment", "payment_terms", "contract", "warranty"}
-    TECHNICAL_CATEGORIES = {"technical", "sla", "uptime", "support", "implementation", "security", "compliance", "specification", "general"}
+    COMMERCIAL_WORDS = {"commercial", "pricing", "price", "budget", "payment", "contract", "warranty"}
+
+    @classmethod
+    def is_commercial(cls, category: str) -> bool:
+        """True for names like "Commercial" as well as "Pricing & Commercial Terms"."""
+        return bool(cls.COMMERCIAL_WORDS & set(re.findall(r"[a-z]+", (category or "").lower())))
 
     @classmethod
     def get_importance_weight(cls, importance: str) -> float:
@@ -60,8 +65,7 @@ class ScoringEngine:
         unknown_count = 0
 
         for m in matches:
-            cat = (m.requirement_category or "").lower().strip()
-            if cat in cls.COMMERCIAL_CATEGORIES:
+            if cls.is_commercial(m.requirement_category):
                 commercial_matches.append(m)
             else:
                 technical_matches.append(m)

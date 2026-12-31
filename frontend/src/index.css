@@ -19,12 +19,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cdd5e8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #aab6d3;
 }
 
 @layer components {
@@ -32,10 +32,10 @@
     @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
   }
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal focus:border-emerald-700 focus:outline-none focus:ring-1 focus:ring-emerald-700;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal focus:border-procura-700 focus:outline-none focus:ring-1 focus:ring-procura-700;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-procura-200 px-4 py-2 text-sm font-semibold text-procura-900 hover:bg-procura-300 disabled:opacity-50;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50;

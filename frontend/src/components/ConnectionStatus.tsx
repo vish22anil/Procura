@@ -22,7 +22,7 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ compact = fa
         {state === 'connected' ? (
           <span className="flex items-center text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
             <span className="h-2 w-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse" />
-            API Connected
+            Connected
           </span>
         ) : state === 'checking' ? (
           <span className="flex items-center text-slate-500 bg-slate-100 px-2 py-1 rounded-md border border-slate-200">
@@ -51,7 +51,7 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ compact = fa
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Server className="h-4 w-4 text-slate-500" />
-          <span className="text-xs font-semibold text-slate-700">FastAPI Backend</span>
+          <span className="text-xs font-semibold text-slate-700">Server</span>
         </div>
         <button
           onClick={handleRefresh}
@@ -67,10 +67,10 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ compact = fa
           <>
             <div className="flex items-center text-emerald-700 font-medium">
               <Wifi className="h-3.5 w-3.5 mr-1.5 text-emerald-500" />
-              API Connected
+              Connected
             </div>
             <span className="text-slate-500 font-mono text-[11px]">
-              v{health?.version || '0.1.0'} ({health?.environment || 'dev'})
+              v{health?.version || '0.1.0'}
             </span>
           </>
         ) : state === 'checking' ? (

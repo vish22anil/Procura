@@ -72,7 +72,7 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
       {findings.length > 0 && (
         <div className="space-y-2 border-b border-slate-100 pb-3">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-700">
-            <span>Extracted Findings ({findings.length})</span>
+            <span>Values found ({findings.length})</span>
             <span className="font-mono text-slate-400">{pendingCount} Pending</span>
           </div>
 
@@ -85,12 +85,12 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
                   onClick={() => onSelectFinding(f)}
                   className={`w-full text-left p-2 rounded-lg border text-xs transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-emerald-600 bg-emerald-50/50 shadow-xs'
+                      ? 'border-procura-600 bg-procura-50/50 shadow-xs'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-900 truncate text-[11px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate font-bold text-slate-900 text-[11px]">
                       {f.title}
                     </span>
                     <StatusBadge label={f.status} size="sm" />
@@ -98,7 +98,7 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
                   <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
                     <span className="truncate">{f.type}</span>
                     {f.evidenceReferences?.[0]?.pageNumber && (
-                      <span className="font-mono text-emerald-800">
+                      <span className="font-mono text-procura-800">
                         Page {f.evidenceReferences[0].pageNumber}
                       </span>
                     )}
@@ -114,7 +114,7 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Active Finding Details
+            Selected value
           </h4>
           <span className="text-[10px] font-mono text-slate-400">
             {activeFinding ? `ID: ${activeFinding.id.substring(0, 8)}...` : 'No selection'}
@@ -124,14 +124,14 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
         {!activeFinding ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center space-y-2">
             <Clock className="mx-auto h-6 w-6 text-slate-400 mb-1" />
-            <h5 className="text-xs font-bold text-slate-800">No Finding Selected</h5>
+            <h5 className="text-xs font-bold text-slate-800">Nothing selected</h5>
             <p className="text-[11px] text-slate-500 leading-relaxed max-w-xs mx-auto">
-              Select an extracted finding from above to inspect source text, citation bounding boxes, and execute review decisions.
+              Pick a value above to see where it is in the PDF, then accept or reject it.
             </p>
           </div>
         ) : (
           <div className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-900 text-xs">{activeFinding.title}</span>
               <StatusBadge
                 label={
@@ -149,13 +149,13 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
             </p>
 
             {activeFinding.reviewedBy && (
-              <div className="rounded bg-emerald-50 border border-emerald-200 p-2 text-[11px] text-emerald-900 space-y-1">
+              <div className="rounded bg-procura-50 border border-procura-200 p-2 text-[11px] text-procura-900 space-y-1">
                 <div className="flex items-center space-x-1.5 font-bold">
-                  <UserCheck className="h-3.5 w-3.5 text-emerald-700" />
+                  <UserCheck className="h-3.5 w-3.5 text-procura-700" />
                   <span>Reviewed by {activeFinding.reviewedBy}</span>
                 </div>
                 {activeFinding.reviewNotes && (
-                  <p className="text-[10px] text-emerald-800 italic">
+                  <p className="text-[10px] text-procura-800 italic">
                     "{activeFinding.reviewNotes}"
                   </p>
                 )}
@@ -168,7 +168,7 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
       {/* 4. Evidence Card */}
       <div className="space-y-2">
         <h5 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Source Evidence Citation
+          Where it was found
         </h5>
         <EvidenceCard evidence={activeEvidence || (activeFinding?.evidenceReferences[0] ?? null)} />
       </div>
@@ -189,8 +189,8 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
               type="text"
               value={reviewerComment}
               onChange={(e) => setReviewerComment(e.target.value)}
-              placeholder="Optional justification note..."
-              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-emerald-600 focus:outline-hidden"
+              placeholder="Add a note (optional)"
+              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-procura-600 focus:outline-hidden"
             />
           </div>
         )}
@@ -202,14 +202,14 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
             disabled={!activeFinding || isSubmittingAction}
             className={`inline-flex items-center justify-center space-x-1 rounded-lg font-semibold py-2 text-[11px] shadow-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               activeFinding?.status === 'accepted'
-                ? 'bg-emerald-800 text-white'
-                : 'bg-emerald-900 hover:bg-emerald-800 text-white'
+                ? 'bg-procura-200 text-procura-900'
+                : 'bg-procura-200 hover:bg-procura-300 text-procura-900'
             }`}
           >
             {isSubmittingAction ? (
-              <RotateCw className="h-3.5 w-3.5 animate-spin text-emerald-400" />
+              <RotateCw className="h-3.5 w-3.5 animate-spin text-procura-700" />
             ) : (
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-procura-700" />
             )}
             <span>{activeFinding?.status === 'accepted' ? 'Verified' : 'Accept'}</span>
           </button>
@@ -243,9 +243,9 @@ export const FindingInspector: React.FC<FindingInspectorProps> = ({
 
       {/* Trust Notice */}
       <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-[10px] text-slate-500 flex items-start space-x-2">
-        <Info className="h-3.5 w-3.5 text-emerald-700 flex-shrink-0 mt-0.5" />
+        <Info className="h-3.5 w-3.5 text-procura-700 flex-shrink-0 mt-0.5" />
         <p>
-          <strong>Governance Notice:</strong> AI observations are not final until accepted by a human reviewer. Every decision generates an immutable audit record.
+          <strong>You decide:</strong> Nothing is final until you accept it. Each decision is saved in the history.
         </p>
       </div>
     </div>

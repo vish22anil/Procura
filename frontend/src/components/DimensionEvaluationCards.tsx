@@ -1,13 +1,14 @@
 import React from 'react';
-import { DollarSign, Cpu, ShieldAlert, CheckCircle2, Clock } from 'lucide-react';
-import { MultiVendorComparisonMatrix } from '../types';
+import { Wallet, Cpu, ShieldAlert, CheckCircle2, Clock } from 'lucide-react';
+import { VendorEvaluationModel } from '../types';
+import { percent, useScoringWeights } from '../hooks/useScoringWeights';
 
 interface DimensionEvaluationCardsProps {
-  matrix?: MultiVendorComparisonMatrix | null;
+  vendors: VendorEvaluationModel[];
 }
 
-export const DimensionEvaluationCards: React.FC<DimensionEvaluationCardsProps> = ({ matrix }) => {
-  const evaluatedVendors = matrix?.vendors || [];
+export const DimensionEvaluationCards: React.FC<DimensionEvaluationCardsProps> = ({ vendors: evaluatedVendors }) => {
+  const weights = useScoringWeights();
   const count = evaluatedVendors.length;
 
   const avgCommercial = count > 0
@@ -25,36 +26,39 @@ export const DimensionEvaluationCards: React.FC<DimensionEvaluationCardsProps> =
   const dimensions = [
     {
       id: 'commercial',
+      weight: weights?.commercial_weight,
       title: 'Commercial Evaluation',
-      icon: DollarSign,
-      iconColor: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-      description: 'Pricing model, total cost of ownership (TCO), payment terms, and volume discounting.',
+      icon: Wallet,
+      iconColor: 'text-procura-700 bg-procura-50 border-procura-200',
+      description: 'Total price against your budget, and the payment terms.',
       score: avgCommercial,
       status: count > 0 ? `${avgCommercial.toFixed(1)} / 100` : 'Pending analysis',
       isEvaluated: count > 0,
-      criteria: ['Line-Item Unit Rates', 'Payment Milestones', 'Hidden Fee Penalties'],
+      criteria: ['Total price', 'Payment terms'],
     },
     {
       id: 'technical',
+      weight: weights?.technical_weight,
       title: 'Technical Evaluation',
       icon: Cpu,
       iconColor: 'text-blue-700 bg-blue-50 border-blue-200',
-      description: 'Specification compliance, architecture compatibility, SLA commitments, and uptime guarantees.',
+      description: 'How well the offer meets your specification, delivery time and uptime needs.',
       score: avgTechnical,
       status: count > 0 ? `${avgTechnical.toFixed(1)} / 100` : 'Pending analysis',
       isEvaluated: count > 0,
-      criteria: ['99.9% SLA Fit', 'API & Security Spec', 'Implementation Timeline'],
+      criteria: ['Machine uptime', 'Certifications', 'Delivery time'],
     },
     {
       id: 'risk',
+      weight: weights?.risk_weight,
       title: 'Risk Evaluation',
       icon: ShieldAlert,
       iconColor: 'text-amber-700 bg-amber-50 border-amber-200',
-      description: 'Contractual liabilities, indemnity caps, data privacy covenants, and vendor solvency baselines.',
+      description: 'Missed mandatory needs, large advances and unclear contract terms.',
       score: avgRisk,
       status: count > 0 ? `${avgRisk.toFixed(1)} / 100` : 'Pending analysis',
       isEvaluated: count > 0,
-      criteria: ['Mandatory Breaches', 'Liability Cap Deviations', 'Advance Payment > 50%'],
+      criteria: ['Mandatory needs missed', 'Contract terms', 'Large advance payment'],
     },
   ];
 
@@ -62,10 +66,10 @@ export const DimensionEvaluationCards: React.FC<DimensionEvaluationCardsProps> =
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-          Evaluation Dimensions Breakdown
+          Scores by area
         </h3>
         <span className="text-[11px] font-medium text-slate-400 font-mono">
-          {count > 0 ? `${count} Evaluated Vendors Baseline` : 'Deterministic Multi-Criteria Engine'}
+          {count > 0 ? `${count} suppliers scored` : 'Not scored yet'}
         </span>
       </div>
 
@@ -84,11 +88,11 @@ export const DimensionEvaluationCards: React.FC<DimensionEvaluationCardsProps> =
                   </div>
                   <span className={`inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${
                     dim.isEvaluated
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200 font-mono'
+                      ? 'bg-procura-50 text-procura-800 border-procura-200 font-mono'
                       : 'bg-slate-100 text-slate-500 border-slate-200'
                   }`}>
                     {dim.isEvaluated ? (
-                      <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-600" />
+                      <CheckCircle2 className="h-3 w-3 mr-1 text-procura-600" />
                     ) : (
                       <Clock className="h-3 w-3 mr-1 text-slate-400" />
                     )}
@@ -119,7 +123,7 @@ export const DimensionEvaluationCards: React.FC<DimensionEvaluationCardsProps> =
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 font-mono flex items-center justify-between">
-                <span>Weight: {dim.id === 'technical' ? '45%' : dim.id === 'commercial' ? '40%' : '15%'}</span>
+                <span>Weight: {percent(dim.weight)}</span>
                 {dim.isEvaluated && (
                   <span className="font-bold text-slate-800">Avg: {dim.score.toFixed(1)} / 100</span>
                 )}

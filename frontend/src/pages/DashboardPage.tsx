@@ -6,7 +6,7 @@ import { rfqService } from '../services/rfqService';
 import { Task } from '../types';
 
 const STYLES: Record<Task['kind'], { label: string; className: string }> = {
-  approve: { label: 'Needs your decision', className: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  approve: { label: 'Needs your decision', className: 'bg-procura-50 text-procura-800 border-procura-200' },
   overdue: { label: 'Overdue', className: 'bg-red-50 text-red-800 border-red-200' },
   waiting: { label: 'Waiting for suppliers', className: 'bg-amber-50 text-amber-800 border-amber-200' },
 };
@@ -40,7 +40,7 @@ export const DashboardPage: React.FC = () => {
       )}
       <div className="space-y-3">
         {tasks?.map((task) => (
-          <Link key={task.rfq_id} to={`/rfqs/${task.rfq_id}`} className="card flex items-center gap-4 hover:border-emerald-400">
+          <Link key={task.rfq_id} to={`/rfqs/${task.rfq_id}`} className="card flex items-center gap-4 hover:border-procura-400">
             <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${STYLES[task.kind].className}`}>
               {STYLES[task.kind].label}
             </span>

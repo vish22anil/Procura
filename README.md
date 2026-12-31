@@ -1,7 +1,7 @@
 # Procura — Enterprise AI Procurement Intelligence Platform
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
-[![Backend Tests](https://img.shields.io/badge/pytest-74%20passed-brightgreen.svg)]()
+[![Backend Tests](https://img.shields.io/badge/pytest-84%20passed-brightgreen.svg)]()
 [![Frontend TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20errors-blue.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -216,12 +216,12 @@ python backend/scripts/seed_demo_data.py
 ```
 
 This seeds:
-1. **Sourcing Project**: *"Enterprise Cloud & Cybersecurity Modernization"* (\$1.8M budget).
-2. **Requirements**: 99.99% Mandatory Uptime SLA, SOC 2 Type II Compliance, 12-Month Delivery, Commercial Pricing.
+1. **Sourcing Project**: *"CNC Machining Line for Brake Components"* (INR 1.8 crore budget).
+2. **Requirements**: 98% machine uptime (mandatory), IATF 16949 certificate (mandatory), installation within 12 months, price ceiling.
 3. **3 Suppliers**:
-   - **Apex Cloud Infrastructure**: Fully compliant, 99.99% SLA, \$1.45M (Rank #1).
-   - **NovaScale Networks**: \$1.15M, but only offers 99.90% SLA (Disqualified due to mandatory SLA breach).
-   - **Vanguard Enterprise**: Fully compliant, \$1.72M (Rank #2).
+   - **Apex Machine Tools**: meets every requirement, 98.5% uptime, INR 1.45 crore.
+   - **NovaTech Automation**: INR 1.15 crore, but only 95% uptime (not ranked).
+   - **Vanguard Precision Engineering**: meets every requirement, 99% uptime, INR 1.72 crore.
 4. **Grounded Evidence Citations**: Highlighted bounding boxes on PDF canvas.
 5. **Full Audit Trail**: Chronological event logs from project creation to evaluation.
 
@@ -233,7 +233,7 @@ This seeds:
 ```bash
 pytest backend/tests -v
 ```
-*Expected: 74 passed in ~5 seconds.*
+*Expected: 84 passed in ~5 seconds.*
 
 ### Frontend Production Build Validation
 ```bash
@@ -246,14 +246,14 @@ npm run build --prefix frontend
 ## 9. Hackathon Demo Walkthrough Path
 
 1. **Dashboard**: Navigate to `http://localhost:5173` — view active projects and system health.
-2. **Project Workspace**: Open *"Enterprise Cloud & Cybersecurity Modernization"*.
-3. **Requirements & Criteria**: Inspect mandatory benchmarks (99.99% SLA, SOC 2 Type II).
+2. **Project Workspace**: Open *"CNC Machining Line for Brake Components"*.
+3. **Requirements & Criteria**: Inspect mandatory benchmarks (98% uptime, IATF 16949).
 4. **Suppliers & Proposals**: View staged proposals; click *"Upload Proposal"* to upload any real vendor PDF.
-5. **Evaluation Matrix**: Review dimension breakdowns (Technical 45%, Commercial 40%, Risk 15%) and notice NovaScale disqualified for mandatory SLA breach.
-6. **Human Review Workspace**: Click *"Review Evidence"* on Apex Cloud $\rightarrow$ view real PDF streaming, click an extracted finding $\rightarrow$ PDF navigates to page 2 with bounding box overlay highlighted $\rightarrow$ click *"Accept"* with comment.
+5. **Evaluation Matrix**: Review dimension breakdowns (Technical 45%, Commercial 40%, Risk 15%) and notice NovaTech is not ranked because of its uptime.
+6. **Human Review Workspace**: Click *"Review Evidence"* on Apex $\rightarrow$ view real PDF streaming, click an extracted finding $\rightarrow$ PDF navigates to page 2 with bounding box overlay highlighted $\rightarrow$ click *"Accept"* with comment.
 7. **Executive Brief**: Open *"Reports"* tab $\rightarrow$ view executive summary, dimension justifications, and live audit timeline.
 8. **Export Center**: Click *"Export Project Data (JSON)"* or *"Export Audit Trail (CSV)"* to download verifiable records.
-9. **Final Decision Sign-Off**: Click *"Finalize Decision"* $\rightarrow$ select Apex Cloud $\rightarrow$ input award justification $\rightarrow$ sign off $\rightarrow$ project transitions to *"awarded"* status and emits immutable `decision_finalized` audit event.
+9. **Final Decision Sign-Off**: Click *"Finalize Decision"* $\rightarrow$ select Apex $\rightarrow$ input award justification $\rightarrow$ sign off $\rightarrow$ project transitions to *"awarded"* status and emits immutable `decision_finalized` audit event.
 10. **Print Preview**: Click *"Print Executive Brief"* for printable 10-section decision package.
 
 ## Free hosting (Render + Neon)

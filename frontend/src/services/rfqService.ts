@@ -23,6 +23,10 @@ export const rfqService = {
 
 export const quoteLink = (token: string) => `${window.location.origin}/quote/${token}`;
 
+/** Whole amounts, such as budgets, without paise. */
+export const formatBudget = (amount: number, currency: string) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
+
 export const formatMoney = (amount: number, currency: string) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(amount);
 

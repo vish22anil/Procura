@@ -45,14 +45,14 @@ export const Sidebar: React.FC = () => {
       {/* Brand Header */}
       <div className="h-16 px-6 border-b border-slate-100 flex items-center justify-between">
         <Link to="/dashboard" className="flex items-center space-x-3 group">
-          <div className="h-9 w-9 rounded-lg bg-emerald-900 flex items-center justify-center shadow-xs group-hover:bg-emerald-950 transition-colors">
-            <ShieldCheck className="h-5 w-5 text-emerald-400" />
+          <div className="h-9 w-9 rounded-lg bg-procura-200 flex items-center justify-center shadow-xs group-hover:bg-procura-300 transition-colors">
+            <ShieldCheck className="h-5 w-5 text-procura-700" />
           </div>
           <div>
-            <span className="text-lg font-bold text-slate-900 tracking-tight group-hover:text-emerald-900 transition-colors">
+            <span className="text-lg font-bold text-slate-900 tracking-tight group-hover:text-procura-900 transition-colors">
               Procura
             </span>
-            <span className="ml-1.5 text-[10px] uppercase font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60">
+            <span className="ml-1.5 text-[10px] uppercase font-semibold text-procura-700 bg-procura-50 px-1.5 py-0.5 rounded border border-procura-200/60">
               Enterprise
             </span>
           </div>
@@ -75,14 +75,14 @@ export const Sidebar: React.FC = () => {
               to={item.path}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${
                 active
-                  ? 'bg-emerald-900 text-white shadow-xs'
+                  ? 'bg-procura-200 text-procura-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
               <div className="flex items-center space-x-3">
                 <Icon
                   className={`h-4 w-4 ${
-                    active ? 'text-emerald-300' : 'text-slate-400 group-hover:text-slate-600'
+                    active ? 'text-procura-700' : 'text-slate-400 group-hover:text-slate-600'
                   }`}
                 />
                 <span>{item.label}</span>
@@ -92,7 +92,7 @@ export const Sidebar: React.FC = () => {
                 <span
                   className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                     active
-                      ? 'bg-emerald-800 text-emerald-200'
+                      ? 'bg-white/70 text-procura-800'
                       : 'bg-slate-100 text-slate-500'
                   }`}
                 >
@@ -109,8 +109,8 @@ export const Sidebar: React.FC = () => {
         <ConnectionStatus />
 
         <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-          <span>Enterprise Sourcing</span>
-          <span className="font-mono font-semibold text-emerald-700">v1.0.0</span>
+          <span>Procurement for factories</span>
+          <span className="font-mono font-semibold text-procura-700">v1.0.0</span>
         </div>
       </div>
     </aside>

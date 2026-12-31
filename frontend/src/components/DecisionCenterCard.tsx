@@ -17,25 +17,25 @@ export const DecisionCenterCard: React.FC<DecisionCenterCardProps> = ({ matrix, 
     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center space-x-2.5">
-          <div className="h-8 w-8 rounded-lg bg-emerald-900 text-white flex items-center justify-center shadow-xs">
-            <Gavel className="h-4 w-4 text-emerald-400" />
+          <div className="h-8 w-8 rounded-lg bg-procura-200 text-procura-900 flex items-center justify-center shadow-xs">
+            <Gavel className="h-4 w-4 text-procura-700" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900">Procurement Decision Center & Ranking</h3>
             <p className="text-xs text-slate-500">
-              Audit-ready evaluation summary, deterministic vendor rankings, and award governance
+              Scores and ranking to help you decide
             </p>
           </div>
         </div>
 
         <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md border ${
           isEvaluated
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            ? 'bg-procura-50 text-procura-800 border-procura-200'
             : 'bg-slate-100 text-slate-600 border-slate-200'
         }`}>
           {isEvaluated ? (
             <>
-              <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-emerald-700" />
+              <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-procura-700" />
               Evaluation Active ({eligibleVendors.length} Eligible)
             </>
           ) : (
@@ -59,7 +59,7 @@ export const DecisionCenterCard: React.FC<DecisionCenterCardProps> = ({ matrix, 
                   key={vendor.vendor_id}
                   className={`rounded-xl p-4 border transition-all ${
                     isFirst
-                      ? 'border-emerald-500 bg-emerald-50/30 shadow-xs'
+                      ? 'border-procura-500 bg-procura-50/30 shadow-xs'
                       : isEligible
                       ? 'border-slate-200 bg-white'
                       : 'border-rose-200 bg-rose-50/20'
@@ -69,7 +69,7 @@ export const DecisionCenterCard: React.FC<DecisionCenterCardProps> = ({ matrix, 
                     <div className="flex items-center space-x-2">
                       <span className={`h-6 w-6 rounded-md flex items-center justify-center font-mono font-bold text-xs ${
                         isFirst
-                          ? 'bg-emerald-900 text-white'
+                          ? 'bg-procura-200 text-procura-900'
                           : isEligible
                           ? 'bg-slate-100 text-slate-700'
                           : 'bg-rose-100 text-rose-800'
@@ -83,7 +83,7 @@ export const DecisionCenterCard: React.FC<DecisionCenterCardProps> = ({ matrix, 
 
                     <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
                       isEligible
-                        ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                        ? 'bg-procura-100 text-procura-900 border-procura-300'
                         : 'bg-rose-100 text-rose-900 border-rose-300'
                     }`}>
                       {vendor.decision_recommendation || (isEligible ? 'Eligible' : 'Disqualified')}
@@ -121,20 +121,20 @@ export const DecisionCenterCard: React.FC<DecisionCenterCardProps> = ({ matrix, 
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
-          Ranking unavailable — run the evaluation engine on ingested vendor proposals to compute multi-criteria scores.
+          Ranking unavailable — upload proposals and run the evaluation first.
         </div>
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-slate-100">
         <p className="text-xs text-slate-500">
-          All vendor rankings cite grounded evidence extracts and reflect deterministic multi-criteria scoring.
+          The same rules are used for every supplier. You make the final choice.
         </p>
 
         <Link
           to={`/procurement/${projectId}/reports`}
-          className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white px-4 py-2 text-xs font-semibold shadow-xs transition-colors"
+          className="inline-flex items-center space-x-1.5 rounded-lg bg-procura-200 hover:bg-procura-300 text-procura-900 px-4 py-2 text-xs font-semibold shadow-xs transition-colors"
         >
-          <FileText className="h-4 w-4 text-emerald-400" />
+          <FileText className="h-4 w-4 text-procura-700" />
           <span>Generate Executive Report</span>
           <ArrowRight className="h-3.5 w-3.5 ml-1" />
         </Link>

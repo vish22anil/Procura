@@ -27,6 +27,11 @@ interface EvidenceDocumentViewerProps {
   activeEvidence?: EvidenceReference | null;
 }
 
+const VIEWER_PADDING = 32;
+
+const fitScale = (containerWidth: number, pageWidth: number) =>
+  Number(Math.max(0.5, Math.min(2, (containerWidth - VIEWER_PADDING - 2) / pageWidth)).toFixed(2));
+
 export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
   proposal,
   currentPage,
@@ -63,6 +68,12 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
       });
 
       const doc = await loadingTask.promise;
+
+      // Start with the whole page width visible
+      const firstPage = await doc.getPage(1);
+      if (containerRef.current) {
+        setScale(fitScale(containerRef.current.clientWidth, firstPage.getViewport({ scale: 1 }).width));
+      }
       setPdfDoc(doc);
       setTotalPages(doc.numPages);
     } catch (err: any) {
@@ -141,32 +152,30 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
   };
 
   const handleZoomIn = () => setScale((prev) => Math.min(prev + 0.2, 2.5));
-  const handleZoomOut = () => setScale((prev) => Math.max(prev - 0.2, 0.6));
+  const handleZoomOut = () => setScale((prev) => Math.max(prev - 0.2, 0.5));
   const handleResetZoom = () => setScale(1.2);
 
   const handleFitToWidth = () => {
     if (containerRef.current && pageDimensions.width > 0) {
-      const containerWidth = containerRef.current.clientWidth - 48; // padding
-      const newScale = Math.max(0.6, Math.min(2.0, (containerWidth / (pageDimensions.width / scale))));
-      setScale(Number(newScale.toFixed(2)));
+      setScale(fitScale(containerRef.current.clientWidth, pageDimensions.width / scale));
     }
   };
 
   return (
     <div className="flex flex-col h-full rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
       {/* Viewer Toolbar */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 text-xs text-slate-600 select-none">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 text-xs text-slate-600 select-none">
         {/* Document Info */}
-        <div className="flex items-center space-x-2 truncate max-w-xs sm:max-w-sm">
-          <FileText className="h-4 w-4 text-emerald-800 flex-shrink-0" />
+        <div className="flex min-w-0 items-center space-x-2">
+          <FileText className="h-4 w-4 text-procura-800 flex-shrink-0" />
           <span className="font-bold text-slate-800 truncate text-xs">{proposal.fileName}</span>
-          <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 hidden sm:inline">
+          <span className="text-[10px] font-mono text-procura-800 bg-procura-50 px-1.5 py-0.5 rounded border border-procura-200 hidden sm:inline">
             PDF
           </span>
         </div>
 
         {/* Controls */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-shrink-0 items-center space-x-2 whitespace-nowrap">
           {/* Page Nav */}
           <div className="flex items-center space-x-1 text-slate-700 font-mono text-[11px]">
             <button
@@ -235,21 +244,21 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
       {/* Document View Canvas Surface */}
       <div
         ref={containerRef}
-        className="flex-1 bg-slate-100/80 p-6 overflow-auto relative flex items-start justify-center min-h-[440px]"
+        className="flex-1 bg-slate-100/80 p-4 overflow-auto relative flex items-start min-h-[440px]"
       >
         {isLoadingPdf ? (
-          <div className="flex flex-col items-center justify-center h-64 space-y-2 text-slate-500">
-            <RotateCw className="h-6 w-6 animate-spin text-emerald-800" />
-            <span className="text-xs font-semibold">Streaming PDF Document...</span>
+          <div className="m-auto flex flex-col items-center justify-center h-64 space-y-2 text-slate-500">
+            <RotateCw className="h-6 w-6 animate-spin text-procura-800" />
+            <span className="text-xs font-semibold">Opening the PDF...</span>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-rose-200 bg-white p-8 text-center max-w-sm space-y-3 shadow-xs my-auto">
+          <div className="rounded-xl border border-rose-200 bg-white p-8 text-center max-w-sm space-y-3 shadow-xs m-auto">
             <AlertTriangle className="h-8 w-8 text-rose-500 mx-auto" />
             <h4 className="text-sm font-bold text-slate-800">Document Unavailable</h4>
             <p className="text-xs text-slate-500 leading-relaxed">{error}</p>
             <button
               onClick={loadPdf}
-              className="inline-flex items-center space-x-1 text-xs font-semibold text-emerald-800 underline hover:text-emerald-950 cursor-pointer"
+              className="inline-flex items-center space-x-1 text-xs font-semibold text-procura-800 underline hover:text-procura-950 cursor-pointer"
             >
               <RotateCw className="h-3.5 w-3.5 mr-1" />
               Retry Loading PDF
@@ -257,7 +266,7 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
           </div>
         ) : (
           <div
-            className="relative bg-white border border-slate-300 rounded-lg shadow-lg transition-all"
+            className="relative mx-auto flex-shrink-0 bg-white rounded-lg shadow-lg"
             style={{ width: pageDimensions.width, height: pageDimensions.height }}
           >
             {/* Real PDF Canvas */}
@@ -274,7 +283,7 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
 
             {isRenderingPage && (
               <div className="absolute inset-0 bg-white/40 flex items-center justify-center rounded-lg">
-                <RotateCw className="h-5 w-5 animate-spin text-emerald-800" />
+                <RotateCw className="h-5 w-5 animate-spin text-procura-800" />
               </div>
             )}
           </div>
@@ -284,11 +293,11 @@ export const EvidenceDocumentViewer: React.FC<EvidenceDocumentViewerProps> = ({
       {/* Viewer Footer Bar */}
       <div className="border-t border-slate-200 bg-slate-50/80 px-4 py-2 text-[10px] text-slate-500 flex items-center justify-between font-mono">
         <div className="flex items-center space-x-2">
-          <Layers className="h-3.5 w-3.5 text-emerald-700" />
-          <span>Active Viewport: Page {currentPage} of {totalPages}</span>
+          <Layers className="h-3.5 w-3.5 text-procura-700" />
+          <span>Page {currentPage} of {totalPages}</span>
         </div>
         <span className="text-slate-400">
-          {activeEvidence?.boundingBox ? 'Bounding Box Cited' : 'Grounding Canvas Ready'}
+          {activeEvidence?.boundingBox ? 'The value is highlighted' : 'Pick a value to highlight it'}
         </span>
       </div>
     </div>
