@@ -26,6 +26,7 @@ from app.db.session import SessionLocal, engine
 from app.db.base import Base
 from app.models.procurement import ProcurementProject
 from app.models.requirement import Requirement
+from app.models.user import User
 from app.models.vendor import Vendor
 from app.models.proposal import Proposal
 from app.models.finding import ProposalFinding
@@ -74,9 +75,14 @@ def create_demo_pdf(vendor_name: str, pricing_text: str, sla_text: str, complian
 
 
 def seed_demo_procurement():
-    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db: Session = SessionLocal()
+
+    # The server can run this on every start, so never touch a database that is in use
+    if db.query(ProcurementProject).first() or db.query(User).first():
+        print("[Procura Seed] The database already has data. Nothing was changed.")
+        db.close()
+        return
 
     print("[Procura Seed] Initializing enterprise demo scenario...")
 

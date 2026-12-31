@@ -166,3 +166,10 @@ def test_setup_needs_code_when_configured(api_client, monkeypatch):
     data = {"name": "Ravi", "company": "Acme", "email": "r@acme.in", "password": "longpassword"}
     assert client.post("/api/v1/auth/setup", json=data).status_code == 403
     assert client.post("/api/v1/auth/setup", json={**data, "setup_code": "open-sesame"}).status_code == 201
+
+
+def test_public_server_refuses_setup_without_a_code(api_client, monkeypatch):
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "SETUP_CODE", "")
+    assert api_client.get("/api/v1/auth/status").json()["needs_code"] is True
+    assert api_client.post("/api/v1/auth/setup", json=OFFICER).status_code == 403

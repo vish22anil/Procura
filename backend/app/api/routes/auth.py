@@ -39,9 +39,13 @@ def _session(user: User) -> dict:
     }
 
 
+def _code_required() -> bool:
+    return bool(settings.SETUP_CODE) or settings.ENVIRONMENT == "production"
+
+
 @router.get("/status")
 def auth_status(db: Session = Depends(get_db)):
-    return {"needs_setup": db.query(User).count() == 0, "needs_code": bool(settings.SETUP_CODE)}
+    return {"needs_setup": db.query(User).count() == 0, "needs_code": _code_required()}
 
 
 @router.post("/setup", status_code=201)
@@ -49,6 +53,8 @@ def create_first_officer(data: SetupRequest, db: Session = Depends(get_db)):
     """Only works while there are no users, so sign-up is not open to the public."""
     if db.query(User).count():
         raise HTTPException(403, "An account already exists. Please log in.")
+    if _code_required() and not settings.SETUP_CODE:
+        raise HTTPException(403, "Set SETUP_CODE on the server before creating the first account.")
     if settings.SETUP_CODE and not hmac.compare_digest(data.setup_code.strip().encode(), settings.SETUP_CODE.encode()):
         raise HTTPException(403, "Wrong setup code.")
     user = User(
