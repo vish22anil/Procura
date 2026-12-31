@@ -106,11 +106,6 @@ out/
 .docusaurus/
 
 # --- Machine Learning, Datasets & Models ---
-# Allow directory tracking via .gitkeep
-ml/datasets/*
-!ml/datasets/.gitkeep
-ml/models/*
-!ml/models/.gitkeep
 
 # Weights, Checkpoints & Large Data Files
 *.pt
@@ -152,7 +147,5 @@ storage/
 backend/storage/
 *.pdf
 
-# Preserve .gitkeep files across repository
-!.gitkeep
 
 .neon

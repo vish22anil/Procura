@@ -1,266 +1,105 @@
-# Procura — Enterprise AI Procurement Intelligence Platform
+# Procura
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
-[![Backend Tests](https://img.shields.io/badge/pytest-84%20passed-brightgreen.svg)]()
-[![Frontend TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20errors-blue.svg)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+**Buying parts for a factory without drowning in emails, PDFs and Excel sheets.**
 
-> **Verifiable, evidence-grounded procurement decision intelligence with deterministic multi-vendor evaluation, real PDF canvas provenance, human-in-the-loop governance, and immutable audit trails.**
+Say you need 3,200 brake disc castings. You mail four suppliers. One replies in the email body, one sends a PDF, one sends an Excel sheet, and one forgets to mention that their IATF certificate has expired. Now somebody has to put all of that side by side and choose.
 
----
+Procura does the putting side by side. The choosing stays with the procurement officer.
 
-## 1. Executive Overview
+![Three quotations compared side by side, with one supplier's problems pointed out](docs/screenshots/compare-quotations.jpg)
 
-**Procura** is an enterprise procurement intelligence platform that transforms unstructured vendor proposals and RFQs into structured, verifiable, and auditable procurement intelligence.
+In the picture above, Kaveri is the cheapest. It is also 11 days late, has no IATF 16949 and wants 30% in advance. That is easy to miss across three email threads and hard to miss here.
 
-Procura enforces strict **evidence grounding**: every extracted price, SLA metric, and compliance claim is tied directly to source document coordinates, rendered on a high-fidelity PDF canvas, verified by human officers, and recorded in a tamper-evident audit log before an official contract award can be finalized.
+<!-- Demo video goes here -->
 
-Built for factories, industrial units and automotive suppliers. The officer stays in charge: Procura collects and lines up the information, and a person makes every decision.
+## How it works
 
-### Enquiry to purchase order
+1. **Create an enquiry.** Add the parts, quantities, dates, payment terms and certificates you need.
+2. **Send each supplier their own link.** They don't need an account.
+3. **The supplier fills in the form and signs on screen.** The RFQ, NDA and quotation formats are already there.
+4. **Compare.** Anything that doesn't match your terms is listed under that supplier.
+5. **Pick one and write down why.** Procura makes the purchase order.
 
-1. Create an enquiry (RFQ) with items, dates, terms and required certifications.
-2. Send each supplier their private link. They need no account.
-3. The supplier fills in prices, accepts the NDA, signs on screen and submits.
-4. Compare quotations side by side. Differences from your terms are pointed out.
-5. Choose a supplier, record why, and print the purchase order.
+This is what the supplier sees:
 
-The on-screen signature records intent and a tamper check. It is not an Aadhaar eSign or a certificate-based digital signature.
+![The quotation form a supplier opens from their link](docs/screenshots/supplier-page.jpg)
 
-**First run:** open the app and create the officer account. Set `SECRET_KEY` and `CORS_ORIGINS` before deploying.
+### Already have PDF proposals?
 
----
+Upload them. Procura reads out the price, delivery time, warranty, uptime and certificates, and shows you where on the page each value came from. You accept or reject each one.
 
-## 2. Key Capabilities & Innovations
+![A value highlighted on the supplier's PDF, ready to accept or reject](docs/screenshots/pdf-check.jpg)
 
-- **Real Document Intelligence & PDF Streaming**: Upload real PDF proposals with cryptographic SHA-256 integrity validation, page layout segmentation, and streaming HTML5 canvas rendering via `pdfjs-dist`.
-- **Deterministic Clause & Fact Extraction**: Identifies commercial pricing, SLA uptime covenants, payment terms, warranties, and milestones without hallucination.
-- **Multi-Criteria Deterministic Evaluation Engine**:
-  - **Requirement Matching**: Compares extracted parameters against mandatory and weighted criteria (`gte`, `lte`, `eq`, `contains`).
-  - **Risk Engine**: Automated checks for mandatory breaches, liability caps, unknown terms, and advance payment penalties.
-  - **Weighted Scoring**: Multi-dimensional scorecards (Technical 45%, Commercial 40%, Risk 15%) with minimum coverage gating (40%) and mandatory requirement disqualification.
-- **Evidence-Grounded Human Review**: 3-panel review workspace featuring side-by-side proposal inspector, interactive PDF bounding-box highlights, and formal `Accept`, `Reject`, or `Request Clarification` actions.
-- **Executive Decision Brief & Multi-Format Export**: 10-section decision-grade executive brief (`/reports/preview`) and one-click exports in PDF, Requirements CSV, Project JSON, and Audit Trail CSV/JSON.
-- **Human Award Governance**: Formal contract award workflow requiring officer authorization notes and emitting canonical `decision_finalized` audit records.
+It then checks every proposal against your requirements and ranks the suppliers. If a supplier misses something you marked as mandatory, they are not ranked, however cheap they are.
 
----
+![Suppliers ranked by score, with one disqualified](docs/screenshots/ranking.jpg)
 
-## 3. End-to-End User Journey
+The companies and prices in these pictures are made up.
 
-```text
-Procurement Workspace
-       │
-       ▼
-1. Define Requirements & Criteria (Mandatory thresholds, weights, benchmarks)
-       │
-       ▼
-2. Register Suppliers (Vendor profiles, points of contact, submission tracking)
-       │
-       ▼
-3. Ingest Proposal PDFs (Binary signature check, SHA-256 checksum, local staging)
-       │
-       ▼
-4. Automatic Processing Pipeline (Layout segmentation, clause detection, fact extraction)
-       │
-       ▼
-5. Evaluation Engine (Requirement matching, risk analysis, multi-criteria scoring & ranking)
-       │
-       ▼
-6. Human-in-the-Loop Review (Real PDF canvas inspection, bounding box highlight, Accept / Reject / Clarify)
-       │
-       ▼
-7. Executive Brief & Scorecards (Dimension breakdowns, ranking justifications, audit timeline)
-       │
-       ▼
-8. Multi-Format Export (Printable PDF brief, Criteria CSV, Project JSON, Audit CSV / JSON)
-       │
-       ▼
-9. Human Award Decision (Official supplier award, governance rationale, immutable audit record)
-```
+## Try it on your computer
 
----
+You need Python 3.11 and Node 18 or newer.
 
-## 4. System Architecture
+**Start the server**
 
-```mermaid
-graph TD
-    subgraph Client Tier [1. Client Tier (React 18 + TypeScript + Vite + Tailwind CSS)]
-        WORKSPACE[Procurement Management - Projects, Requirements, Suppliers]
-        PDF_VIEWER[EvidenceDocumentViewer - Real PDF Canvas via pdfjs-dist]
-        HIGHLIGHT[EvidenceHighlightOverlay - Bounding Box Coordinate Mapping]
-        MATRIX[Evaluation Matrix - Multi-Vendor Scorecards & Dimension Breakdown]
-        REVIEW[Human Review Workspace - Accept / Reject / Clarify]
-        REPORTS[Reports & Export Center - 10-Section Decision Brief & CSV/JSON Exports]
-    end
-
-    subgraph Gateway Tier [2. API Gateway Tier (FastAPI)]
-        ROUTER[FastAPI /api/v1 - REST Endpoints]
-        CORS[CORS Security Headers]
-        HEALTH[Health & Diagnostic Probes]
-    end
-
-    subgraph Intelligence Tier [3. Intelligence & Extraction Tier]
-        DOC_INGEST[DocumentIngestionService - Layout & Page Segmentation]
-        CLAUSE_EXTRACT[ClauseExtractionService - Clauses & Quantitative Facts]
-        EVAL_ENGINE[EvaluationService - RequirementMatcher, RiskEngine, ScoringEngine]
-    end
-
-    subgraph Service Tier [4. Domain Services Tier]
-        PROJECT_SVC[ProjectService]
-        REQ_SVC[RequirementService]
-        VENDOR_SVC[VendorService]
-        PROP_SVC[ProposalService & StorageService]
-        REVIEW_SVC[ReviewService]
-        AUDIT_SVC[AuditService]
-    end
-
-    subgraph Persistence Tier [5. Persistence Tier (PostgreSQL / SQLite)]
-        ORM[SQLAlchemy 2.x & Alembic Migrations]
-        DB[(Relational Database)]
-    end
-
-    WORKSPACE --> ROUTER
-    PDF_VIEWER --> ROUTER
-    HIGHLIGHT --> ROUTER
-    MATRIX --> ROUTER
-    REVIEW --> ROUTER
-    REPORTS --> ROUTER
-
-    ROUTER --> DOC_INGEST
-    ROUTER --> CLAUSE_EXTRACT
-    ROUTER --> EVAL_ENGINE
-    ROUTER --> PROJECT_SVC
-    ROUTER --> REQ_SVC
-    ROUTER --> VENDOR_SVC
-    ROUTER --> PROP_SVC
-    ROUTER --> REVIEW_SVC
-    ROUTER --> AUDIT_SVC
-
-    DOC_INGEST --> ORM
-    CLAUSE_EXTRACT --> ORM
-    EVAL_ENGINE --> ORM
-    PROJECT_SVC --> ORM
-    REQ_SVC --> ORM
-    VENDOR_SVC --> ORM
-    PROP_SVC --> ORM
-    REVIEW_SVC --> ORM
-    AUDIT_SVC --> ORM
-    ORM --> DB
-```
-
----
-
-## 5. Technology Stack
-
-- **Backend**: FastAPI, Python 3.11+, SQLAlchemy 2.x, Alembic, Pydantic v2, PyPDF, PDFPlumber, Pytest, HTTPX.
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, `pdfjs-dist`, Lucide Icons, Axios.
-- **Storage & Database**: PostgreSQL 16 (production) with automatic SQLite zero-dependency local fallback.
-- **Quality & Verification**: 74 automated backend tests (100% pass rate) + TypeScript strict mode (0 build errors).
-
----
-
-## 6. Getting Started Locally
-
-### Prerequisites
-- Python 3.11+
-- Node.js 18+ and npm
-
-### 1. Clone & Configure Environment
 ```bash
-# Clone the repository
 git clone https://github.com/vish22anil/Procura.git
-cd Procura
-
-# Configure environment variables
-cp .env.example .env
-```
-
-### 2. Backend Setup
-```bash
-# Create and activate virtual environment
-cd backend
+cd Procura/backend
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .\.venv\Scripts\Activate.ps1
-
-# Install dependencies
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
-# Run migrations (or use SQLite automatic initialization)
 alembic upgrade head
-
-# Start FastAPI development server
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+python scripts/seed_demo_data.py # optional: adds a sample project
+uvicorn app.main:app --reload
 ```
-The backend API documentation is available at `http://127.0.0.1:8000/docs`.
 
-### 3. Frontend Setup
+**Start the website** in a second terminal
+
 ```bash
-# In a separate terminal
-cd frontend
+cd Procura/frontend
 npm install
-
-# Start Vite development server
 npm run dev
 ```
-Open `http://localhost:5173` in your browser.
 
----
+Open http://localhost:5173 and create your officer account. The sample project is under **PDF Proposal Review**.
 
-## 7. Seeding Hackathon Demo Data
+It uses a SQLite file by default, so there is no database to set up. To change settings, copy `.env.example` to `backend/.env`.
 
-Procura includes a reproducible seed script that creates a realistic enterprise procurement scenario with genuine PDF documents, multi-criteria evaluations, evidence citations, and audit logs:
+**Run the tests**
 
 ```bash
-# Run from repository root with backend virtual environment active
-python backend/scripts/seed_demo_data.py
+cd backend
+pytest
 ```
 
-This seeds:
-1. **Sourcing Project**: *"CNC Machining Line for Brake Components"* (INR 1.8 crore budget).
-2. **Requirements**: 98% machine uptime (mandatory), IATF 16949 certificate (mandatory), installation within 12 months, price ceiling.
-3. **3 Suppliers**:
-   - **Apex Machine Tools**: meets every requirement, 98.5% uptime, INR 1.45 crore.
-   - **NovaTech Automation**: INR 1.15 crore, but only 95% uptime (not ranked).
-   - **Vanguard Precision Engineering**: meets every requirement, 99% uptime, INR 1.72 crore.
-4. **Grounded Evidence Citations**: Highlighted bounding boxes on PDF canvas.
-5. **Full Audit Trail**: Chronological event logs from project creation to evaluation.
+## Put it online for free
 
----
+The repo has a `render.yaml`, so Render can host the app and Neon can hold the database, both on free plans.
 
-## 8. Verification & Testing Commands
+1. Create a Postgres project on [Neon](https://neon.tech) and copy the connection string.
+2. On [Render](https://render.com), choose **New > Blueprint**, pick this repo and paste the string as `DATABASE_URL`.
+3. When it is live, copy `SETUP_CODE` from Render's Environment tab. You need it to create the first account.
 
-### Backend Automated Test Suite
-```bash
-pytest backend/tests -v
+The free Render plan goes to sleep when nobody visits, so the first page can take about a minute to open.
+
+## Good to know
+
+- **The scores come from fixed rules, not an AI model.** The same proposal always gets the same score, and you can change the weights in Settings.
+- **Price is only checked against your budget.** Two suppliers within budget get the same price score, even if one is cheaper.
+- **The on-screen signature is not an Aadhaar eSign** or a certificate-based digital signature. It shows who signed and whether the document changed afterwards.
+- **Procura doesn't send emails yet.** You copy each supplier's link and send it yourself.
+- **Scanned PDFs need OCR.** It is included in the Docker image. On your own computer, install Tesseract and Ghostscript first.
+
+## What it's built with
+
+React, TypeScript and Tailwind on the front. FastAPI and SQLAlchemy at the back. SQLite on your computer, Postgres online.
+
 ```
-*Expected: 84 passed in ~5 seconds.*
-
-### Frontend Production Build Validation
-```bash
-npm run build --prefix frontend
+backend/    server, scoring rules, PDF reading and tests
+frontend/   the website
+docs/       API and design notes
 ```
-*Expected: `✓ built in ~5s` with 0 TypeScript/compilation errors.*
 
----
+Found a bug or have an idea? [Open an issue](https://github.com/vish22anil/Procura/issues). If you want to send code, [CONTRIBUTING.md](CONTRIBUTING.md) is short.
 
-## 9. Hackathon Demo Walkthrough Path
-
-1. **Dashboard**: Navigate to `http://localhost:5173` — view active projects and system health.
-2. **Project Workspace**: Open *"CNC Machining Line for Brake Components"*.
-3. **Requirements & Criteria**: Inspect mandatory benchmarks (98% uptime, IATF 16949).
-4. **Suppliers & Proposals**: View staged proposals; click *"Upload Proposal"* to upload any real vendor PDF.
-5. **Evaluation Matrix**: Review dimension breakdowns (Technical 45%, Commercial 40%, Risk 15%) and notice NovaTech is not ranked because of its uptime.
-6. **Human Review Workspace**: Click *"Review Evidence"* on Apex $\rightarrow$ view real PDF streaming, click an extracted finding $\rightarrow$ PDF navigates to page 2 with bounding box overlay highlighted $\rightarrow$ click *"Accept"* with comment.
-7. **Executive Brief**: Open *"Reports"* tab $\rightarrow$ view executive summary, dimension justifications, and live audit timeline.
-8. **Export Center**: Click *"Export Project Data (JSON)"* or *"Export Audit Trail (CSV)"* to download verifiable records.
-9. **Final Decision Sign-Off**: Click *"Finalize Decision"* $\rightarrow$ select Apex $\rightarrow$ input award justification $\rightarrow$ sign off $\rightarrow$ project transitions to *"awarded"* status and emits immutable `decision_finalized` audit event.
-10. **Print Preview**: Click *"Print Executive Brief"* for printable 10-section decision package.
-
-## Free hosting (Render + Neon)
-
-1. Create a free Postgres project on Neon and copy its connection string.
-2. On Render choose New, then Blueprint, and pick this repository. Paste the connection string as `DATABASE_URL`.
-3. After the first deploy, copy `SETUP_CODE` from the service's Environment tab and use it to create your officer account.
-
-Things to know about the free plans: the site sleeps after 15 minutes without visitors and takes about a minute to wake. Uploaded PDFs are stored in the database, so they survive restarts. Scanned PDFs are read with OCR, which is slow on the free instance.
-
+[MIT License](LICENSE)
