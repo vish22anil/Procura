@@ -18,7 +18,10 @@ class Settings(BaseSettings):
     SECRET_KEY: str = ""
     TOKEN_HOURS: int = 12
 
-    # CORS configuration
+    # The live website, always allowed to call this server
+    WEBSITE_URL: str = "https://procura-cyan.vercel.app"
+
+    # Other websites allowed to call it
     CORS_ORIGINS: Union[List[str], str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",

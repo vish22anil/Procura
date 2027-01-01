@@ -173,3 +173,11 @@ def test_public_server_refuses_setup_without_a_code(api_client, monkeypatch):
     monkeypatch.setattr(settings, "SETUP_CODE", "")
     assert api_client.get("/api/v1/auth/status").json()["needs_code"] is True
     assert api_client.post("/api/v1/auth/setup", json=OFFICER).status_code == 403
+
+
+@pytest.mark.parametrize("origin, allowed", [("https://procura-cyan.vercel.app", True), ("https://someone-else.example", False)])
+def test_only_our_website_can_call_the_server(api_client, origin, allowed):
+    response = api_client.options(
+        "/api/v1/auth/login", headers={"Origin": origin, "Access-Control-Request-Method": "POST"}
+    )
+    assert (response.headers.get("access-control-allow-origin") == origin) is allowed
