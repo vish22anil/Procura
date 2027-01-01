@@ -24,6 +24,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from app.db.session import SessionLocal, engine
 from app.db.base import Base
+from app.db.upgrade import add_missing_columns
 from app.models.procurement import ProcurementProject
 from app.models.requirement import Requirement
 from app.models.user import User
@@ -38,6 +39,10 @@ from app.services.storage_service import storage_service
 from app.services.pdf_validator import PDFValidator
 from app.services.proposal_processing_service import ProposalProcessingService
 from app.intelligence.evaluation.service import EvaluationService
+
+
+# Sample project from the first version of this script
+OLD_SAMPLE = "Enterprise Cloud & Cybersecurity Modernization"
 
 
 def create_demo_pdf(vendor_name: str, pricing_text: str, sla_text: str, compliance_text: str, sla_page: int) -> bytes:
@@ -78,11 +83,17 @@ def seed_demo_procurement():
     Base.metadata.create_all(bind=engine)
     db: Session = SessionLocal()
 
+    add_missing_columns(engine)
+
     # The server can run this on every start, so never touch a database that is in use
-    if db.query(ProcurementProject).first() or db.query(User).first():
+    projects = db.query(ProcurementProject).all()
+    if db.query(User).first() or any(p.name != OLD_SAMPLE for p in projects):
         print("[Procura Seed] The database already has data. Nothing was changed.")
         db.close()
         return
+    for old_sample in projects:
+        db.delete(old_sample)
+    db.commit()
 
     print("[Procura Seed] Initializing enterprise demo scenario...")
 

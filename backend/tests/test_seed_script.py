@@ -27,3 +27,19 @@ def test_running_the_seed_again_keeps_existing_data(tmp_path):
         names = db.execute("SELECT name FROM projects").fetchall()
     db.close()
     assert names == [("My own project",)]
+
+
+def test_seed_replaces_the_old_sample_project(tmp_path):
+    database = tmp_path / "seed.db"
+    run_seed(database)
+    with sqlite3.connect(database) as db:
+        db.execute("UPDATE projects SET name = 'Enterprise Cloud & Cybersecurity Modernization'")
+
+    run_seed(database)
+
+    with sqlite3.connect(database) as db:
+        names = db.execute("SELECT name FROM projects").fetchall()
+        vendors = db.execute("SELECT COUNT(*) FROM vendors").fetchone()[0]
+    db.close()
+    assert names == [("CNC Machining Line for Brake Components",)]
+    assert vendors == 3
